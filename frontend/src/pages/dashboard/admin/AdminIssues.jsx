@@ -33,7 +33,7 @@ export default function AdminIssues() {
   return (
     <div className="space-y-6">
       <div className="page-header">
-        <div><h1 className="page-title">All Issues</h1><p className="text-sm text-slate-400">{total} records</p></div>
+        <div><h1 className="page-title">All Issues</h1><p className="text-sm text-gray-500">{total} records</p></div>
         <button onClick={load} className="btn-ghost p-2.5"><RefreshCw size={16} /></button>
       </div>
 
@@ -67,34 +67,34 @@ export default function AdminIssues() {
                 </tr>
               </thead>
               <tbody>
-                {issues.length === 0 && <tr><td colSpan={9} className="text-center py-12 text-slate-500">No issues found</td></tr>}
+                {issues.length === 0 && <tr><td colSpan={9} className="text-center py-12 text-gray-400">No issues found</td></tr>}
                 {issues.map(issue => (
                   <tr key={issue.id}>
                     <td><span className="font-mono text-xs text-blue-400">{issue.issue_number}</span></td>
                     <td>
-                      <div className="text-sm font-medium text-white max-w-[160px] truncate">{issue.book_title}</div>
-                      <div className="text-xs text-slate-500 font-mono">{issue.book_code}</div>
+                      <div className="text-sm font-medium text-gray-900 max-w-[160px] truncate">{issue.book_title}</div>
+                      <div className="text-xs text-gray-400 font-mono">{issue.book_code}</div>
                     </td>
                     <td>
-                      <div className="text-sm text-white">{issue.borrower_name}</div>
-                      <div className="text-xs text-slate-500">{issue.student_id || issue.borrower_role}</div>
+                      <div className="text-sm text-gray-900">{issue.borrower_name}</div>
+                      <div className="text-xs text-gray-400">{issue.student_id || issue.borrower_role}</div>
                     </td>
-                    <td className="text-sm text-slate-400">{issue.issued_by_name}</td>
-                    <td className="text-xs text-slate-400">{new Date(issue.issue_date).toLocaleDateString()}</td>
-                    <td className="text-xs text-slate-400">
+                    <td className="text-sm text-gray-500">{issue.issued_by_name}</td>
+                    <td className="text-xs text-gray-500">{new Date(issue.issue_date).toLocaleDateString()}</td>
+                    <td className="text-xs text-gray-500">
                       <span className={new Date(issue.due_date) < new Date() && issue.status !== 'returned' ? 'text-rose-400 font-medium' : ''}>
                         {new Date(issue.due_date).toLocaleDateString()}
                       </span>
                     </td>
-                    <td className="text-xs text-slate-400">{issue.return_date ? new Date(issue.return_date).toLocaleDateString() : '—'}</td>
+                    <td className="text-xs text-gray-500">{issue.return_date ? new Date(issue.return_date).toLocaleDateString() : '—'}</td>
                     <td><span className={`badge ${statusBadge[issue.status] || 'badge-gray'}`}>{issue.status}</span></td>
-                    <td className="text-sm">{issue.fine_amount > 0 ? <span className="text-rose-400 font-medium">${parseFloat(issue.fine_amount).toFixed(2)}</span> : <span className="text-slate-600">—</span>}</td>
+                    <td className="text-sm">{issue.fine_amount > 0 ? <span className="text-rose-400 font-medium">${parseFloat(issue.fine_amount).toFixed(2)}</span> : <span className="text-gray-500">—</span>}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <div className="p-4 border-t border-slate-700/30">
+          <div className="p-4 border-t border-gray-200">
             <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
           </div>
         </div>

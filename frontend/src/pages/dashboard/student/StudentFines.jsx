@@ -26,7 +26,7 @@ export default function StudentFines() {
           <div className="p-3 rounded-xl bg-rose-500/20"><AlertCircle size={22} className="text-rose-400" /></div>
           <div>
             <div className="font-bold text-rose-300 text-lg">${totalPending.toFixed(2)} outstanding</div>
-            <p className="text-sm text-slate-400">Please visit the library desk to pay your fines.</p>
+            <p className="text-sm text-gray-500">Please visit the library desk to pay your fines.</p>
           </div>
         </div>
       )}
@@ -35,8 +35,8 @@ export default function StudentFines() {
         <div className="flex justify-center py-16"><LoadingSpinner size="lg" /></div>
       ) : fines.length === 0 ? (
         <div className="card p-12 text-center">
-          <DollarSign size={40} className="mx-auto text-slate-700 mb-3" />
-          <p className="text-slate-500">No fines on record</p>
+          <DollarSign size={40} className="mx-auto text-gray-400 mb-3" />
+          <p className="text-gray-400">No fines on record</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -48,15 +48,15 @@ export default function StudentFines() {
                     <span className="font-mono text-xs text-amber-400">{f.fine_number}</span>
                     <span className={`badge ${statusBadge[f.status] || 'badge-gray'}`}>{f.status}</span>
                   </div>
-                  <div className="text-sm font-medium text-white">{f.book_title || 'Library Fine'}</div>
-                  <div className="text-xs text-slate-500 mt-1">{f.reason}</div>
-                  <div className="text-xs text-slate-600 mt-1">{new Date(f.created_at).toLocaleDateString()}</div>
+                  <div className="text-sm font-medium text-gray-900">{f.book_title || 'Library Fine'}</div>
+                  <div className="text-xs text-gray-400 mt-1">{f.reason}</div>
+                  <div className="text-xs text-gray-500 mt-1">{new Date(f.created_at).toLocaleDateString()}</div>
                 </div>
                 <div className="text-right flex-shrink-0">
-                  <div className={`text-xl font-bold ${f.status === 'pending' ? 'text-rose-400' : f.status === 'paid' ? 'text-emerald-400' : 'text-slate-500'}`}>
+                  <div className={`text-xl font-bold ${f.status === 'pending' ? 'text-rose-400' : f.status === 'paid' ? 'text-emerald-400' : 'text-gray-400'}`}>
                     ${parseFloat(f.amount).toFixed(2)}
                   </div>
-                  {f.days_overdue > 0 && <div className="text-xs text-slate-500">{f.days_overdue} days overdue</div>}
+                  {f.days_overdue > 0 && <div className="text-xs text-gray-400">{f.days_overdue} days overdue</div>}
                 </div>
               </div>
             </div>

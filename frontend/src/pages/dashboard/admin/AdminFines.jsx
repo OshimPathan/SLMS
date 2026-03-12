@@ -42,7 +42,7 @@ export default function AdminFines() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Fine Management</h1>
-          <p className="text-sm text-slate-400">Total pending: <span className="text-rose-400 font-semibold">${totalPending.toFixed(2)}</span></p>
+          <p className="text-sm text-gray-500">Total pending: <span className="text-rose-400 font-semibold">${totalPending.toFixed(2)}</span></p>
         </div>
         <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="input w-44">
           <option value="">All Fines</option>
@@ -71,26 +71,26 @@ export default function AdminFines() {
                 </tr>
               </thead>
               <tbody>
-                {fines.length === 0 && <tr><td colSpan={8} className="text-center py-12 text-slate-500">No fines found</td></tr>}
+                {fines.length === 0 && <tr><td colSpan={8} className="text-center py-12 text-gray-400">No fines found</td></tr>}
                 {fines.map(f => (
                   <tr key={f.id}>
                     <td><span className="font-mono text-xs text-amber-400">{f.fine_number}</span></td>
                     <td>
-                      <div className="text-sm text-white">{f.user_name}</div>
-                      <div className="text-xs text-slate-500">{f.student_id || '—'}</div>
+                      <div className="text-sm text-gray-900">{f.user_name}</div>
+                      <div className="text-xs text-gray-400">{f.student_id || '—'}</div>
                     </td>
-                    <td className="text-sm text-slate-400 max-w-[160px] truncate">{f.book_title || '—'}</td>
+                    <td className="text-sm text-gray-500 max-w-[160px] truncate">{f.book_title || '—'}</td>
                     <td className="text-sm text-rose-400 font-medium">{f.days_overdue} days</td>
-                    <td className="text-sm font-bold text-white">${parseFloat(f.amount).toFixed(2)}</td>
+                    <td className="text-sm font-bold text-gray-900">${parseFloat(f.amount).toFixed(2)}</td>
                     <td><span className={`badge ${statusBadge[f.status] || 'badge-gray'}`}>{f.status}</span></td>
-                    <td className="text-xs text-slate-500">{new Date(f.created_at).toLocaleDateString()}</td>
+                    <td className="text-xs text-gray-400">{new Date(f.created_at).toLocaleDateString()}</td>
                     <td>
                       {f.status === 'pending' && (
-                        <button onClick={() => { setWaiveModal(f); setWaiveReason(''); }} className="btn-ghost p-1.5 text-slate-500 hover:text-emerald-400 text-xs gap-1">
+                        <button onClick={() => { setWaiveModal(f); setWaiveReason(''); }} className="btn-ghost p-1.5 text-gray-400 hover:text-emerald-600 text-xs gap-1">
                           <CheckCircle size={14} /> Waive
                         </button>
                       )}
-                      {f.status !== 'pending' && <span className="text-slate-600 text-xs">—</span>}
+                      {f.status !== 'pending' && <span className="text-gray-500 text-xs">—</span>}
                     </td>
                   </tr>
                 ))}
@@ -101,7 +101,7 @@ export default function AdminFines() {
       )}
 
       <Modal open={!!waiveModal} onClose={() => setWaiveModal(null)} title="Waive Fine" size="sm">
-        <p className="text-slate-300 mb-3">Waive fine of <span className="font-bold text-white">${parseFloat(waiveModal?.amount || 0).toFixed(2)}</span> for <span className="font-semibold text-white">{waiveModal?.user_name}</span>?</p>
+        <p className="text-gray-700 mb-3">Waive fine of <span className="font-bold text-gray-900">${parseFloat(waiveModal?.amount || 0).toFixed(2)}</span> for <span className="font-semibold text-gray-900">{waiveModal?.user_name}</span>?</p>
         <div>
           <label className="label">Reason (optional)</label>
           <textarea rows={2} className="input resize-none" value={waivereason} onChange={e => setWaiveReason(e.target.value)} placeholder="Reason for waiver..." />

@@ -1,313 +1,376 @@
-# SmartLib — Smart Library Management System
-
 <div align="center">
   <img src="frontend/public/favicon.svg" width="80" height="80" alt="SmartLib Logo" />
-  <h3>SmartLib</h3>
-  <p>A complete, production-ready Smart Library Management System</p>
+  <h1>SmartLib</h1>
+  <p><strong>Smart Library Management System</strong></p>
+  <p>A full-stack, production-ready library management platform built for educational institutions.</p>
+
+  <br />
+
+  ![React](https://img.shields.io/badge/React-18.2-61DAFB?logo=react&logoColor=white)
+  ![Node.js](https://img.shields.io/badge/Node.js-18+-339933?logo=nodedotjs&logoColor=white)
+  ![MongoDB](https://img.shields.io/badge/MongoDB-8.0-47A248?logo=mongodb&logoColor=white)
+  ![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?logo=tailwindcss&logoColor=white)
+  ![License](https://img.shields.io/badge/License-MIT-blue)
+
 </div>
 
 ---
 
-## Overview
+## ✨ Overview
 
-SmartLib is a full-stack Smart Library Management System with:
-- **Role-based access control** (Admin, Staff/Teacher, Student)
-- **Real-time notifications** for issues, returns, overdue, fines
-- **QR code generation** for every book
-- **Advanced analytics** with charts and reports
-- **Fine calculation** with configurable rules
-- **Book reservation** system with waitlist
-- **Dark mode** modern UI with glassmorphism design
+**SmartLib** is a modern, full-stack Smart Library Management System designed for universities, colleges, and schools. It provides role-based dashboards for **Administrators**, **Staff**, and **Students** — covering everything from book cataloging and issue/return workflows to fine management, e-book downloads, community book suggestions, and real-time notifications.
 
----
+### Key Highlights
 
-## Tech Stack
-
-| Layer      | Technology                              |
-|------------|----------------------------------------|
-| Frontend   | React 18 + Vite + TailwindCSS + Framer Motion |
-| Backend    | Node.js + Express.js                   |
-| Database   | PostgreSQL                              |
-| Auth       | JWT + bcrypt                            |
-| Charts     | Recharts                                |
-| QR Codes   | qrcode (backend), qrcode.react (frontend) |
-| Icons      | lucide-react                            |
+- 🎨 **Professional white UI** — Clean, modern interface with subtle shadows and smooth animations
+- 📚 **Complete book lifecycle** — Catalog, issue, return, renew, reserve, and download e-books
+- 👥 **Three user roles** — Admin, Staff, and Student with tailored dashboards
+- 💡 **Book suggestion system** — Students suggest titles, upvote community picks, admins review
+- 📥 **E-Book downloads** — Instant PDF downloads for digital titles
+- 🔔 **Real-time notifications** — Due dates, fines, availability changes, and suggestion updates
+- 📊 **Analytics & reports** — Visual dashboards with Recharts for borrowing trends and usage insights
+- 🌐 **Public catalog** — Browse books without logging in
+- ⚙️ **Configurable settings** — Fine rates, borrow limits, reservation expiry — all admin-adjustable
 
 ---
 
-## Architecture
+## 🖼️ Screenshots
+
+| Landing Page | Login | Dashboard |
+|:---:|:---:|:---:|
+| Professional landing with features, testimonials & CTA | Split-panel login with demo accounts | Role-based dashboard with analytics |
+
+| Book Catalog | Suggestions | Admin Panel |
+|:---:|:---:|:---:|
+| Search, filter, and download e-books | Suggest and upvote community book picks | Manage books, users, fines & settings |
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|:---|:---|
+| **Frontend** | React 18 · Vite · Tailwind CSS · Framer Motion |
+| **Backend** | Node.js · Express.js · Mongoose |
+| **Database** | MongoDB (Atlas or local) |
+| **Auth** | JWT · bcrypt |
+| **Charts** | Recharts |
+| **QR Codes** | qrcode (server) · qrcode.react (client) |
+| **Utilities** | Axios · date-fns · react-hot-toast · Lucide React |
+
+---
+
+## 📁 Project Structure
 
 ```
 SLMS/
-├── backend/                    # Express.js API Server
+├── backend/
 │   ├── src/
-│   │   ├── index.js            # Server entry point
-│   │   ├── app.js              # Express setup & middleware
-│   │   ├── db.js               # PostgreSQL connection pool
-│   │   ├── middleware/
-│   │   │   └── auth.js         # JWT authentication middleware
+│   │   ├── index.js                 # Server entry point (port 5001)
+│   │   ├── app.js                   # Express setup, middleware, routes
+│   │   ├── db.js                    # MongoDB connection (Mongoose)
+│   │   ├── seed.js                  # Database seeder with sample data
 │   │   ├── controllers/
-│   │   │   ├── authController.js
-│   │   │   ├── adminController.js
-│   │   │   ├── staffController.js
-│   │   │   └── studentController.js
-│   │   ├── routes/
-│   │   │   ├── authRoutes.js
-│   │   │   ├── adminRoutes.js
-│   │   │   ├── staffRoutes.js
-│   │   │   ├── studentRoutes.js
-│   │   │   └── bookRoutes.js
-│   │   └── seed.js             # Database seeder
-│   ├── schema.sql              # Complete database schema
-│   ├── package.json
-│   └── .env
+│   │   │   ├── authController.js    # Login, register, profile
+│   │   │   ├── adminController.js   # Admin CRUD & analytics
+│   │   │   ├── staffController.js   # Issue, return, renew
+│   │   │   ├── studentController.js # Student dashboard & actions
+│   │   │   └── suggestionController.js  # Book suggestions
+│   │   ├── middleware/
+│   │   │   └── auth.js              # JWT verification & role guard
+│   │   ├── models/                  # Mongoose schemas
+│   │   │   ├── User.js
+│   │   │   ├── Book.js             # Includes e-book fields
+│   │   │   ├── Category.js
+│   │   │   ├── Issue.js
+│   │   │   ├── Return.js
+│   │   │   ├── Fine.js
+│   │   │   ├── Reservation.js
+│   │   │   ├── Notification.js
+│   │   │   ├── ActivityLog.js
+│   │   │   ├── LibrarySetting.js
+│   │   │   ├── Counter.js
+│   │   │   └── BookSuggestion.js
+│   │   └── routes/
+│   │       ├── authRoutes.js
+│   │       ├── adminRoutes.js
+│   │       ├── staffRoutes.js
+│   │       ├── studentRoutes.js
+│   │       └── bookRoutes.js        # Public book browsing
+│   ├── schema.sql                   # Reference schema
+│   └── package.json
 │
-└── frontend/                   # React + Vite SPA
+└── frontend/
     ├── src/
-    │   ├── App.jsx             # Root with React Router
-    │   ├── main.jsx            # Entry point
-    │   ├── index.css           # Global styles + Tailwind
+    │   ├── App.jsx                  # Root with React Router
+    │   ├── main.jsx                 # Entry point
+    │   ├── index.css                # Global styles + Tailwind layers
     │   ├── context/
-    │   │   └── AuthContext.jsx # Auth state management
+    │   │   └── AuthContext.jsx      # Auth state & API integration
     │   ├── lib/
-    │   │   └── api.js          # Axios API client (all endpoints)
+    │   │   └── api.js               # Axios client (all endpoints)
     │   ├── layouts/
-    │   │   └── DashboardLayout.jsx  # Sidebar + main layout
-    │   ├── components/
-    │   │   └── ui/             # Reusable UI components
-    │   │       ├── SmartLibLogo.jsx
-    │   │       ├── StatCard.jsx
-    │   │       ├── Modal.jsx
-    │   │       ├── BookCard.jsx
-    │   │       ├── SearchBar.jsx
-    │   │       ├── Pagination.jsx
-    │   │       └── LoadingSpinner.jsx
+    │   │   └── DashboardLayout.jsx  # Sidebar + top bar layout
+    │   ├── components/ui/           # Reusable UI components
+    │   │   ├── SmartLibLogo.jsx
+    │   │   ├── StatCard.jsx
+    │   │   ├── Modal.jsx
+    │   │   ├── BookCard.jsx
+    │   │   ├── SearchBar.jsx
+    │   │   ├── Pagination.jsx
+    │   │   ├── LoadingSpinner.jsx
+    │   │   └── NotificationBadge.jsx
     │   └── pages/
-    │       ├── Login.jsx
+    │       ├── LandingPage.jsx      # Public landing page
+    │       ├── PublicBooks.jsx       # Public book catalog
+    │       ├── Login.jsx            # Sign in with demo accounts
+    │       ├── Register.jsx         # Student registration
     │       ├── NotFound.jsx
     │       └── dashboard/
-    │           ├── admin/      # 10 admin pages
-    │           ├── staff/      # 6 staff pages
-    │           ├── student/    # 6 student pages
-    │           └── shared/     # 1 shared page (Profile)
-    ├── package.json
-    └── vite.config.js
+    │           ├── admin/           # 11 admin pages
+    │           ├── staff/           # 6 staff pages
+    │           ├── student/         # 7 student pages
+    │           └── shared/          # Profile page
+    ├── tailwind.config.js
+    ├── vite.config.js
+    └── package.json
 ```
 
 ---
 
-## Database Schema
+## 🗄️ Data Models
 
-### Tables
-| Table              | Purpose                              |
-|--------------------|--------------------------------------|
-| `users`            | All users (admin, staff, student)    |
-| `roles`            | Role definitions                     |
-| `books`            | Book catalog with QR codes           |
-| `categories`       | Book categories                      |
-| `issues`           | Book borrowing records               |
-| `returns`          | Return transaction records           |
-| `fines`            | Fine records with status tracking    |
-| `reservations`     | Book reservation & waitlist          |
-| `notifications`    | In-app notification system           |
-| `activity_logs`    | Full audit trail                     |
-| `library_settings` | Configurable system settings         |
-| `book_reviews`     | User reviews and ratings             |
-
----
-
-## API Endpoints
-
-### Authentication `/api/auth`
-| Method | Endpoint           | Description          | Auth |
-|--------|--------------------|----------------------|------|
-| POST   | `/login`           | Login & get JWT      | No   |
-| POST   | `/register`        | Register new user    | No   |
-| GET    | `/me`              | Get current user     | Yes  |
-| PUT    | `/profile`         | Update profile       | Yes  |
-| PUT    | `/change-password` | Change password      | Yes  |
-
-### Admin `/api/admin`
-| Method | Endpoint               | Description            |
-|--------|------------------------|------------------------|
-| GET    | `/dashboard`           | Dashboard analytics    |
-| CRUD   | `/books`, `/books/:id` | Book management        |
-| CRUD   | `/categories`          | Category management    |
-| CRUD   | `/users`               | User management        |
-| GET    | `/issues`              | All issue records      |
-| GET    | `/fines`               | All fines              |
-| PUT    | `/fines/:id/waive`     | Waive a fine           |
-| CRUD   | `/settings`            | Library settings       |
-| GET    | `/reports`             | Analytics reports      |
-| CRUD   | `/notifications`       | Notification center    |
-| GET    | `/activity-logs`       | Audit logs             |
-
-### Staff `/api/staff`
-| Method | Endpoint              | Description         |
-|--------|-----------------------|---------------------|
-| POST   | `/issue`              | Issue a book        |
-| POST   | `/return`             | Process return      |
-| POST   | `/renew`              | Renew a book        |
-| GET    | `/issues`             | Active issues       |
-| POST   | `/collect-fine`       | Collect fine payment|
-| GET    | `/student/:id/history`| Student history     |
-| GET    | `/search-users`       | Search borrowers    |
-| POST   | `/mark-overdue`       | Sync overdue status |
-
-### Student `/api/student`
-| Method | Endpoint                     | Description           |
-|--------|------------------------------|-----------------------|
-| GET    | `/dashboard`                 | Student dashboard     |
-| GET    | `/history`                   | Borrow history        |
-| GET    | `/fines`                     | My fines              |
-| GET    | `/notifications`             | Notifications         |
-| PUT    | `/notifications/:id/read`    | Mark as read          |
-| POST   | `/reserve`                   | Reserve a book        |
-| DELETE | `/reserve/:id`               | Cancel reservation    |
+| Collection | Purpose |
+|:---|:---|
+| `users` | All users with role, department, student/staff IDs |
+| `books` | Full catalog with e-book support, QR codes, cover images |
+| `categories` | Book categories with color coding |
+| `issues` | Borrow records with due dates and overdue tracking |
+| `returns` | Return transactions linked to issues |
+| `fines` | Fine records with status (pending / paid / waived) |
+| `reservations` | Book reservations with expiry dates |
+| `notifications` | In-app alerts (due soon, overdue, reserved, fines) |
+| `activitylogs` | Full audit trail of all system actions |
+| `librarysettings` | Admin-configurable system parameters |
+| `booksuggestions` | Community book suggestions with upvotes |
+| `counters` | Auto-incrementing ID sequences |
 
 ---
 
-## User Roles & Permissions
+## 🔌 API Reference
 
-| Feature                  | Admin | Staff | Student |
-|--------------------------|-------|-------|---------|
-| Dashboard                | ✅    | ✅    | ✅      |
-| Add/Edit/Delete Books    | ✅    | ✗     | ✗       |
-| Browse Books             | ✅    | ✅    | ✅      |
-| Issue Books              | ✅    | ✅    | ✗       |
-| Return Books             | ✅    | ✅    | ✗       |
-| Renew Books              | ✅    | ✅    | ✗       |
-| Reserve Books            | ✗     | ✗     | ✅      |
-| Collect Fines            | ✅    | ✅    | ✗       |
-| Waive Fines (Admin only) | ✅    | ✗     | ✗       |
-| User Management          | ✅    | ✗     | ✗       |
-| Category Management      | ✅    | ✗     | ✗       |
-| Library Settings         | ✅    | ✗     | ✗       |
-| Reports & Analytics      | ✅    | ✗     | ✗       |
-| Activity Logs            | ✅    | ✗     | ✗       |
-| View Own Fines           | ✅    | ✅    | ✅      |
-| Notifications            | ✅    | ✅    | ✅      |
+### Authentication — `/api/auth`
+
+| Method | Endpoint | Description | Auth |
+|:---|:---|:---|:---:|
+| `POST` | `/login` | Login & receive JWT | ✗ |
+| `POST` | `/register` | Register a new student account | ✗ |
+| `GET` | `/me` | Get current authenticated user | ✔ |
+| `PUT` | `/profile` | Update own profile | ✔ |
+| `PUT` | `/change-password` | Change password | ✔ |
+
+### Public — `/api/books`
+
+| Method | Endpoint | Description | Auth |
+|:---|:---|:---|:---:|
+| `GET` | `/search` | Search books with filters & pagination | ✗ |
+| `GET` | `/categories` | List all categories | ✗ |
+| `GET` | `/:id/availability` | Check real-time availability | ✗ |
+
+### Admin — `/api/admin`
+
+| Method | Endpoint | Description |
+|:---|:---|:---|
+| `GET` | `/dashboard` | Dashboard analytics & stats |
+| `CRUD` | `/books` · `/books/:id` | Full book management |
+| `CRUD` | `/categories` | Category management |
+| `CRUD` | `/users` | User management (create, edit, toggle) |
+| `GET` | `/issues` | All issue records |
+| `GET/PUT` | `/fines` · `/fines/:id/waive` | Fine management |
+| `GET` | `/reports` | Analytics with date range |
+| `CRUD` | `/notifications` | Send & manage notifications |
+| `GET` | `/activity-logs` | System audit trail |
+| `CRUD` | `/settings` | Library configuration |
+| `GET/PUT` | `/suggestions` | Review & manage book suggestions |
+
+### Staff — `/api/staff`
+
+| Method | Endpoint | Description |
+|:---|:---|:---|
+| `POST` | `/issue` | Issue a book to a student |
+| `POST` | `/return` | Process a book return |
+| `POST` | `/renew` | Renew an active issue |
+| `GET` | `/issues` | View active issues |
+| `POST` | `/collect-fine` | Record fine payment |
+| `GET` | `/search-users` | Search borrowers |
+| `POST` | `/mark-overdue` | Sync overdue status |
+
+### Student — `/api/student`
+
+| Method | Endpoint | Description |
+|:---|:---|:---|
+| `GET` | `/dashboard` | Personal dashboard data |
+| `GET` | `/history` | Borrow history |
+| `GET` | `/fines` | View own fines |
+| `GET` | `/notifications` | Get notifications |
+| `PUT` | `/notifications/:id/read` | Mark as read |
+| `POST` | `/reserve` | Reserve a book |
+| `DELETE` | `/reserve/:id` | Cancel reservation |
+| `GET/POST` | `/suggestions` | Suggest & upvote books |
 
 ---
 
-## Setup Guide
+## 👥 User Roles & Permissions
+
+| Feature | Admin | Staff | Student |
+|:---|:---:|:---:|:---:|
+| Dashboard with analytics | ✅ | ✅ | ✅ |
+| Add / Edit / Delete books | ✅ | — | — |
+| Browse & search books | ✅ | ✅ | ✅ |
+| Download e-books | ✅ | ✅ | ✅ |
+| Issue books to students | ✅ | ✅ | — |
+| Process returns | ✅ | ✅ | — |
+| Renew active issues | ✅ | ✅ | — |
+| Reserve unavailable books | — | — | ✅ |
+| Collect fine payments | ✅ | ✅ | — |
+| Waive fines | ✅ | — | — |
+| Manage users | ✅ | — | — |
+| Manage categories | ✅ | — | — |
+| Configure library settings | ✅ | — | — |
+| View reports & analytics | ✅ | — | — |
+| View activity logs | ✅ | — | — |
+| Send notifications | ✅ | — | — |
+| Suggest books | — | — | ✅ |
+| Review suggestions | ✅ | — | — |
+| View own fines & history | ✅ | ✅ | ✅ |
+
+---
+
+## 🚀 Getting Started
 
 ### Prerequisites
-- Node.js v18+
-- PostgreSQL 14+
-- npm or yarn
 
-### 1. Clone & Install
+- **Node.js** v18 or higher
+- **MongoDB** (local install or [MongoDB Atlas](https://cloud.mongodb.com) free tier)
+- **npm** or **yarn**
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/OshimPathan/SLMS.git
+cd SLMS
+```
+
+### 2. Install Dependencies
 
 ```bash
 # Backend
-cd SLMS/backend
-npm install
+cd backend && npm install
 
 # Frontend
-cd SLMS/frontend
-npm install
-```
-
-### 2. Database Setup
-
-```bash
-# Create database
-psql -U postgres -c "CREATE DATABASE smartlib;"
-
-# Run schema
-psql -U postgres -d smartlib -f backend/schema.sql
+cd ../frontend && npm install
 ```
 
 ### 3. Configure Environment
 
-Edit `backend/.env`:
+Create `backend/.env`:
+
 ```env
-PORT=5000
-DATABASE_URL=postgresql://postgres:password@localhost:5432/smartlib
-JWT_SECRET=your_secure_secret_here_change_in_production
+PORT=5001
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/smartlib
+JWT_SECRET=your_secure_secret_here
 JWT_EXPIRES_IN=7d
 FRONTEND_URL=http://localhost:5173
 NODE_ENV=development
 ```
 
-Edit `frontend/.env`:
+Create `frontend/.env`:
+
 ```env
-VITE_API_URL=http://localhost:5000/api
+VITE_API_URL=http://localhost:5001/api
 ```
 
-### 4. Seed Database
+### 4. Seed the Database
 
 ```bash
 cd backend
 npm run seed
 ```
 
-This creates:
-- **Admin**: `admin@smartlib.edu` / `admin123`
-- **Staff**: `sarah@smartlib.edu` / `staff123`
-- **Student**: `alice@student.edu` / `student123`
-- 15 sample books across all categories
+This creates sample data including:
 
-### 5. Start Development
+| Account | Email | Password |
+|:---|:---|:---|
+| **Admin** | `admin@smartlib.edu` | `admin123` |
+| **Staff** | `sarah@smartlib.edu` | `staff123` |
+| **Student** | `alice@student.edu` | `student123` |
+
+Plus 15+ sample books across multiple categories with e-book URLs.
+
+### 5. Start Development Servers
 
 ```bash
-# Terminal 1: Backend
+# Terminal 1 — Backend
 cd backend && npm run dev
 
-# Terminal 2: Frontend
+# Terminal 2 — Frontend
 cd frontend && npm run dev
 ```
 
-Access: `http://localhost:5173`
+Open **http://localhost:5173** in your browser.
 
 ---
 
-## Smart Features
+## ⚙️ Configurable Settings
+
+Administrators can adjust these from the Settings page:
+
+| Setting | Default | Description |
+|:---|:---:|:---|
+| Fine per day | $5.00 | Amount charged per overdue day |
+| Max borrow days | 14 | Standard loan period |
+| Max books (student) | 3 | Simultaneous borrow limit |
+| Max books (staff) | 5 | Simultaneous borrow limit |
+| Reservation expiry | 3 days | Time to collect a reserved book |
+| Due-soon alert | 2 days | Days before due to trigger reminder |
+
+---
+
+## 📦 Smart Features
 
 ### Automatic Fine Calculation
+Fines are computed automatically when a book is returned past its due date:
 ```
-Fine = Days Overdue × Fine Per Day (configurable)
-Example: 5 days × $5/day = $25.00
+Fine = Days Overdue × Fine Per Day (admin-configurable)
 ```
 
-### Borrow Limits
-- Students: 3 books max (configurable)
-- Staff: 5 books max (configurable)
-- Students with unpaid fines cannot borrow
+### Book Reservations & Waitlist
+- Students can reserve currently-unavailable books
+- Automatic notification when the book becomes available
+- Configurable collection window before the reservation expires
 
-### Reservations & Waitlist
-- Students reserve unavailable books
-- Automatic notification when book becomes available
-- 3-day collection window (configurable)
+### E-Book Downloads
+- Books can have an associated PDF e-book URL
+- Students and staff can download instantly from the catalog
+- Public catalog visitors can also access e-books
 
-### Book Renewal
-- Up to 2 renewals per issue
-- Extends due date by standard borrow period
+### Book Suggestion System
+- Students suggest new titles with author and reason
+- Community upvoting to surface popular requests
+- Admins review, approve, or reject suggestions
+- Automatic notifications on status changes
 
 ### Overdue Detection
-- Staff can sync overdue status with one click
-- Automatic notifications sent to borrowers
-- Status updated to `overdue` in database
+- Staff can synchronize overdue status with one click
+- Affected students receive automatic notifications
+- Fine records created upon return
 
 ---
 
-## Configurable Settings (Admin)
+## 🚢 Production Deployment
 
-| Setting                | Default | Description                    |
-|------------------------|---------|--------------------------------|
-| `fine_per_day`         | $5      | Fine per overdue day           |
-| `max_borrow_days`      | 14      | Default borrow period          |
-| `max_books_student`    | 3       | Max borrow limit for students  |
-| `max_books_staff`      | 5       | Max borrow limit for staff     |
-| `reservation_expiry`   | 3       | Days to collect reserved book  |
-| `due_soon_alert_days`  | 2       | Days before due for reminder   |
+### Backend
 
----
-
-## Production Deployment
-
-### Backend (via PM2)
 ```bash
 npm install -g pm2
 cd backend && npm install --production
@@ -315,13 +378,15 @@ pm2 start src/index.js --name "smartlib-api"
 pm2 save && pm2 startup
 ```
 
-### Frontend (via Nginx)
+### Frontend
+
 ```bash
 cd frontend && npm run build
-# Copy dist/ to Nginx web root
+# Deploy the dist/ folder to any static host (Nginx, Vercel, Netlify, etc.)
 ```
 
-Sample Nginx config:
+### Nginx Reverse Proxy (example)
+
 ```nginx
 server {
     listen 80;
@@ -334,46 +399,44 @@ server {
     }
 
     location /api {
-        proxy_pass http://localhost:5000;
+        proxy_pass http://localhost:5001;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
     }
 }
 ```
 
-### Environment (Production)
+### Production Environment Variables
+
 ```env
 NODE_ENV=production
-JWT_SECRET=<256-bit-random-secret>
-DATABASE_URL=postgresql://user:pass@host/smartlib?sslmode=require
+PORT=5001
+MONGODB_URI=mongodb+srv://<user>:<pass>@<cluster>.mongodb.net/smartlib
+JWT_SECRET=<generate-a-strong-256-bit-secret>
 FRONTEND_URL=https://yourdomain.com
 ```
 
 ---
 
-## Logo Design Concept
+## 🎨 Design
 
-**SmartLib Logo** — Book + AI Checkmark
+SmartLib features a clean, professional **white theme** designed for readability and daily use:
 
-- Book shape (white pages) on gradient background
-- Deep blue to cyan gradient (primary brand colors)
-- Cyan checkmark to represent smart/verified system
-- Minimal, modern, tech-inspired aesthetic
-- Works at any size (SVG-based)
-
-**Color Palette:**
-- Deep Blue: `#1d4ed8`
-- Sky Blue: `#3b82f6`
-- Neon Cyan: `#06b6d4`
-- Dark Background: `#0f172a`
-- White Text: `#f1f5f9`
+- **White & gray-50 backgrounds** with subtle shadows and borders
+- **Blue accent color** (`#2563eb`) for primary actions and branding
+- **Role-specific color accents** — Cyan (Admin), Blue (Staff), Purple (Student)
+- **Framer Motion animations** for smooth page transitions and micro-interactions
+- **Fully responsive** layout for desktop, tablet, and mobile devices
+- **Inter font family** for clean, professional typography
 
 ---
 
-## License
+## 📄 License
 
-MIT License — Free to use and modify.
+This project is licensed under the **MIT License** — free to use, modify, and distribute.
 
 ---
 
-*Built with React + Node.js + PostgreSQL*
+<div align="center">
+  <p>Built with ❤️ using React, Node.js & MongoDB</p>
+</div>

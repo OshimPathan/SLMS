@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const { authenticate, requireAdmin, requireStaff } = require('../middleware/auth');
 const admin = require('../controllers/adminController');
+const suggestions = require('../controllers/suggestionController');
 
 router.use(authenticate);
 
@@ -46,5 +47,10 @@ router.post('/notifications',  requireAdmin, admin.sendNotification);
 
 // Activity Logs
 router.get('/activity-logs',  requireAdmin, admin.getActivityLogs);
+
+// Book Suggestions
+router.get('/suggestions',             requireAdmin, suggestions.getAdminSuggestions);
+router.put('/suggestions/:id/status',  requireAdmin, suggestions.updateSuggestionStatus);
+router.post('/suggestions/:id/fulfill', requireAdmin, suggestions.fulfillSuggestion);
 
 module.exports = router;

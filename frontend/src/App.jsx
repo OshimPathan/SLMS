@@ -4,6 +4,11 @@ import Login from './pages/Login';
 import DashboardLayout from './layouts/DashboardLayout';
 import LoadingSpinner from './components/ui/LoadingSpinner';
 
+// Public pages
+import LandingPage from './pages/LandingPage';
+import Register from './pages/Register';
+import PublicBooks from './pages/PublicBooks';
+
 // Admin pages
 import AdminDashboard    from './pages/dashboard/admin/AdminDashboard';
 import AdminBooks        from './pages/dashboard/admin/AdminBooks';
@@ -15,6 +20,7 @@ import AdminReports      from './pages/dashboard/admin/AdminReports';
 import AdminNotifications from './pages/dashboard/admin/AdminNotifications';
 import AdminSettings     from './pages/dashboard/admin/AdminSettings';
 import AdminActivityLogs from './pages/dashboard/admin/AdminActivityLogs';
+import AdminSuggestions  from './pages/dashboard/admin/AdminSuggestions';
 
 // Staff pages
 import StaffDashboard    from './pages/dashboard/staff/StaffDashboard';
@@ -31,6 +37,7 @@ import StudentHistory    from './pages/dashboard/student/StudentHistory';
 import StudentFines      from './pages/dashboard/student/StudentFines';
 import StudentNotifications from './pages/dashboard/student/StudentNotifications';
 import StudentReservations  from './pages/dashboard/student/StudentReservations';
+import StudentSuggestions   from './pages/dashboard/student/StudentSuggestions';
 
 // Shared
 import Profile from './pages/dashboard/shared/Profile';
@@ -53,18 +60,22 @@ function getDefaultRoute(role) {
   return '/login';
 }
 
-function RoleRedirect() {
+function AuthRedirect() {
   const { user, loading } = useAuth();
   if (loading) return <LoadingSpinner fullscreen />;
-  if (!user) return <Navigate to="/login" replace />;
-  return <Navigate to={getDefaultRoute(user.role)} replace />;
+  if (user) return <Navigate to={getDefaultRoute(user.role)} replace />;
+  return <Navigate to="/login" replace />;
 }
 
 export default function App() {
   return (
     <Routes>
+      {/* Public routes */}
+      <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<Login />} />
-      <Route path="/" element={<RoleRedirect />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="/books" element={<PublicBooks />} />
+      <Route path="/dashboard" element={<AuthRedirect />} />
 
       {/* ── Admin Routes ── */}
       <Route path="/admin" element={
@@ -83,6 +94,7 @@ export default function App() {
         <Route path="notifications" element={<AdminNotifications />} />
         <Route path="settings"      element={<AdminSettings />} />
         <Route path="activity-logs" element={<AdminActivityLogs />} />
+        <Route path="suggestions"   element={<AdminSuggestions />} />
         <Route path="profile"       element={<Profile />} />
       </Route>
 
@@ -115,6 +127,7 @@ export default function App() {
         <Route path="fines"         element={<StudentFines />} />
         <Route path="notifications" element={<StudentNotifications />} />
         <Route path="reservations"  element={<StudentReservations />} />
+        <Route path="suggestions"   element={<StudentSuggestions />} />
         <Route path="profile"       element={<Profile />} />
       </Route>
 

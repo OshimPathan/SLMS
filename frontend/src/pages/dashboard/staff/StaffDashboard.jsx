@@ -37,7 +37,7 @@ export default function StaffDashboard() {
   return (
     <div className="space-y-6">
       <div className="page-header">
-        <div><h1 className="page-title">Staff Dashboard</h1><p className="text-sm text-slate-400">Library service operations</p></div>
+        <div><h1 className="page-title">Staff Dashboard</h1><p className="text-sm text-gray-500">Library service operations</p></div>
         <button onClick={handleMarkOverdue} disabled={markingOverdue} className="btn-secondary text-xs">
           <RefreshCw size={14} className={markingOverdue ? 'animate-spin' : ''} /> Sync Overdue
         </button>
@@ -60,8 +60,8 @@ export default function StaffDashboard() {
               <tbody>
                 {overdue.slice(0, 8).map(i => (
                   <tr key={i.id}>
-                    <td><div className="text-sm font-medium text-white">{i.book_title}</div><div className="text-xs text-slate-500 font-mono">{i.book_code}</div></td>
-                    <td><div className="text-sm text-white">{i.borrower_name}</div><div className="text-xs text-slate-500">{i.student_id}</div></td>
+                    <td><div className="text-sm font-medium text-gray-900">{i.book_title}</div><div className="text-xs text-gray-400 font-mono">{i.book_code}</div></td>
+                    <td><div className="text-sm text-gray-900">{i.borrower_name}</div><div className="text-xs text-gray-400">{i.student_id}</div></td>
                     <td className="text-sm text-rose-400">{new Date(i.due_date).toLocaleDateString()}</td>
                     <td><span className="badge badge-red">{i.days_overdue} days</span></td>
                   </tr>
@@ -74,11 +74,11 @@ export default function StaffDashboard() {
 
       {/* All active issues */}
       <div className="card p-6">
-        <h3 className="font-semibold text-white mb-4 flex items-center gap-2"><BookMarked size={16} className="text-blue-400" />Active Borrows</h3>
+        <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2"><BookMarked size={16} className="text-blue-400" />Active Borrows</h3>
         {loading ? (
           <div className="flex justify-center py-8"><LoadingSpinner /></div>
         ) : issues.length === 0 ? (
-          <p className="text-slate-500 text-sm text-center py-8">No active borrows</p>
+          <p className="text-gray-400 text-sm text-center py-8">No active borrows</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="table">
@@ -87,9 +87,9 @@ export default function StaffDashboard() {
                 {issues.slice(0, 15).map(i => (
                   <tr key={i.id}>
                     <td className="font-mono text-xs text-blue-400">{i.issue_number}</td>
-                    <td><div className="text-sm font-medium text-white truncate max-w-[150px]">{i.book_title}</div></td>
-                    <td><div className="text-sm text-white">{i.borrower_name}</div><div className="text-xs text-slate-500">{i.student_id}</div></td>
-                    <td className="text-xs text-slate-400">{new Date(i.issue_date).toLocaleDateString()}</td>
+                    <td><div className="text-sm font-medium text-gray-900 truncate max-w-[150px]">{i.book_title}</div></td>
+                    <td><div className="text-sm text-gray-900">{i.borrower_name}</div><div className="text-xs text-gray-400">{i.student_id}</div></td>
+                    <td className="text-xs text-gray-500">{new Date(i.issue_date).toLocaleDateString()}</td>
                     <td className={`text-xs font-medium ${i.is_overdue ? 'text-rose-400' : ''}`}>{new Date(i.due_date).toLocaleDateString()}</td>
                     <td><span className={`badge ${i.is_overdue ? 'badge-red' : 'badge-blue'}`}>{i.is_overdue ? `Overdue ${i.days_overdue}d` : 'Active'}</span></td>
                   </tr>

@@ -35,7 +35,7 @@ export default function StaffBooks() {
   return (
     <div className="space-y-6">
       <div className="page-header">
-        <div><h1 className="page-title">Browse Books</h1><p className="text-sm text-slate-400">{total} books in collection</p></div>
+        <div><h1 className="page-title">Browse Books</h1><p className="text-sm text-gray-500">{total} books in collection</p></div>
       </div>
 
       <div className="card p-4 flex flex-wrap gap-3">
@@ -61,7 +61,7 @@ export default function StaffBooks() {
                 }
               />
             ))}
-            {books.length === 0 && <div className="col-span-full text-slate-500 text-center py-16">No books found</div>}
+            {books.length === 0 && <div className="col-span-full text-gray-400 text-center py-16">No books found</div>}
           </div>
           <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
         </>
@@ -80,11 +80,11 @@ export default function StaffBooks() {
                 ['Shelf', detailModal.shelf_location || '—'], ['Condition', detailModal.condition || '—'],
                 ['Year', detailModal.publication_year || '—'], ['Pages', detailModal.pages || '—'],
               ].map(([k, v]) => (
-                <div key={k}><span className="text-slate-500 text-xs">{k}</span><div className="text-white font-medium">{v}</div></div>
+                <div key={k}><span className="text-gray-400 text-xs">{k}</span><div className="text-gray-900 font-medium">{v}</div></div>
               ))}
             </div>
             {detailModal.description && (
-              <div><span className="label">Description</span><p className="text-sm text-slate-300">{detailModal.description}</p></div>
+              <div><span className="label">Description</span><p className="text-sm text-gray-700">{detailModal.description}</p></div>
             )}
           </div>
         )}
@@ -94,7 +94,7 @@ export default function StaffBooks() {
         {qrModal && (
           <div className="flex flex-col items-center gap-4">
             <img src={qrModal.qr_code} alt="QR" className="w-48 h-48 rounded-xl" />
-            <div className="text-center"><div className="text-white font-semibold">{qrModal.title}</div><div className="text-slate-400 text-sm font-mono">{qrModal.book_id}</div></div>
+            <div className="text-center"><div className="text-gray-900 font-semibold">{qrModal.title}</div><div className="text-gray-500 text-sm font-mono">{qrModal.book_id}</div></div>
           </div>
         )}
       </Modal>

@@ -46,7 +46,7 @@ const notificationSchema = new mongoose.Schema(
     type: {
       type: String,
       enum: {
-        values: ['issued', 'due_soon', 'overdue', 'returned', 'reserved', 'fine', 'general'],
+        values: ['issued', 'due_soon', 'overdue', 'returned', 'reserved', 'fine', 'general', 'suggestion'],
         message: 'Invalid notification type',
       },
       default: 'general',

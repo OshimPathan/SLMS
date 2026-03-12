@@ -32,8 +32,8 @@ export default function Modal({ open, onClose, title, children, size = 'md' }) {
             transition={{ duration: 0.2 }}
             className={`card w-full ${widths[size] || widths.md} max-h-[90vh] overflow-y-auto`}
           >
-            <div className="flex items-center justify-between p-6 pb-4 border-b border-slate-700/50">
-              <h2 className="text-lg font-bold text-white">{title}</h2>
+            <div className="flex items-center justify-between p-6 pb-4 border-b border-gray-200">
+              <h2 className="text-lg font-bold text-gray-900">{title}</h2>
               <button onClick={onClose} className="btn-ghost p-1.5 rounded-lg">
                 <X size={18} />
               </button>

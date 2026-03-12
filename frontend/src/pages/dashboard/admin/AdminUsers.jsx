@@ -67,7 +67,7 @@ export default function AdminUsers() {
   return (
     <div className="space-y-6">
       <div className="page-header">
-        <div><h1 className="page-title">User Management</h1><p className="text-sm text-slate-400">{total} users registered</p></div>
+        <div><h1 className="page-title">User Management</h1><p className="text-sm text-gray-500">{total} users registered</p></div>
         <button onClick={openAdd} className="btn-primary"><Plus size={16} /> Add User</button>
       </div>
 
@@ -100,7 +100,7 @@ export default function AdminUsers() {
                 </tr>
               </thead>
               <tbody>
-                {users.length === 0 && <tr><td colSpan={8} className="text-center py-12 text-slate-500">No users found</td></tr>}
+                {users.length === 0 && <tr><td colSpan={8} className="text-center py-12 text-gray-400">No users found</td></tr>}
                 {users.map(u => (
                   <tr key={u.id}>
                     <td>
@@ -108,19 +108,19 @@ export default function AdminUsers() {
                         <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-cyan-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
                           {u.name?.[0]?.toUpperCase()}
                         </div>
-                        <span className="font-medium text-white text-sm">{u.name}</span>
+                        <span className="font-medium text-gray-900 text-sm">{u.name}</span>
                       </div>
                     </td>
-                    <td className="text-slate-400 text-sm">{u.email}</td>
+                    <td className="text-gray-500 text-sm">{u.email}</td>
                     <td><span className={`badge ${roleBadge[u.role] || 'badge-gray'} gap-1`}>{roleIcon[u.role]}{u.role}</span></td>
-                    <td className="font-mono text-xs text-slate-500">{u.student_id || u.staff_id || '—'}</td>
-                    <td className="text-xs text-slate-500">{u.department || '—'}</td>
+                    <td className="font-mono text-xs text-gray-400">{u.student_id || u.staff_id || '—'}</td>
+                    <td className="text-xs text-gray-400">{u.department || '—'}</td>
                     <td><span className={`badge ${u.is_active ? 'badge-green' : 'badge-red'}`}>{u.is_active ? 'Active' : 'Inactive'}</span></td>
-                    <td className="text-xs text-slate-500">{u.last_login ? new Date(u.last_login).toLocaleDateString() : 'Never'}</td>
+                    <td className="text-xs text-gray-400">{u.last_login ? new Date(u.last_login).toLocaleDateString() : 'Never'}</td>
                     <td>
                       <div className="flex items-center gap-1">
-                        <button onClick={() => openEdit(u)} className="btn-ghost p-1.5 text-slate-500 hover:text-blue-400"><Edit2 size={14} /></button>
-                        <button onClick={() => setToggleTarget(u)} className={`btn-ghost p-1.5 text-slate-500 ${u.is_active ? 'hover:text-rose-400' : 'hover:text-emerald-400'}`}>
+                        <button onClick={() => openEdit(u)} className="btn-ghost p-1.5 text-gray-400 hover:text-blue-600"><Edit2 size={14} /></button>
+                        <button onClick={() => setToggleTarget(u)} className={`btn-ghost p-1.5 text-gray-400 ${u.is_active ? 'hover:text-rose-600' : 'hover:text-emerald-600'}`}>
                           {u.is_active ? <UserX size={14} /> : <UserCheck size={14} />}
                         </button>
                       </div>
@@ -130,7 +130,7 @@ export default function AdminUsers() {
               </tbody>
             </table>
           </div>
-          <div className="p-4 border-t border-slate-700/30">
+          <div className="p-4 border-t border-gray-200">
             <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
           </div>
         </div>
@@ -175,15 +175,15 @@ export default function AdminUsers() {
             <input className="input" value={form.phone} onChange={e => setF('phone', e.target.value)} placeholder="+1-555-0100" />
           </div>
         </div>
-        <div className="flex gap-3 justify-end mt-6 pt-4 border-t border-slate-700/50">
+        <div className="flex gap-3 justify-end mt-6 pt-4 border-t border-gray-200">
           <button onClick={() => setModal({ open: false, mode: 'add', user: null })} className="btn-secondary">Cancel</button>
           <button onClick={handleSave} disabled={saving} className="btn-primary">{saving ? 'Saving...' : modal.mode === 'add' ? 'Create User' : 'Save'}</button>
         </div>
       </Modal>
 
       <Modal open={!!toggleTarget} onClose={() => setToggleTarget(null)} title={toggleTarget?.is_active ? 'Deactivate User' : 'Activate User'} size="sm">
-        <p className="text-slate-300 mb-6">
-          {toggleTarget?.is_active ? 'Deactivate' : 'Activate'} <span className="font-semibold text-white">{toggleTarget?.name}</span>?
+        <p className="text-gray-700 mb-6">
+          {toggleTarget?.is_active ? 'Deactivate' : 'Activate'} <span className="font-semibold text-gray-900">{toggleTarget?.name}</span>?
         </p>
         <div className="flex gap-3 justify-end">
           <button onClick={() => setToggleTarget(null)} className="btn-secondary">Cancel</button>

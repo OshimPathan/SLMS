@@ -26,6 +26,8 @@ const flattenBook = (b) => {
     shelf_location:   obj.shelfLocation,
     cover_url:        obj.coverUrl    || null,
     times_borrowed:   obj.timesBorrowed,
+    has_ebook:        obj.hasEbook  || false,
+    ebook_url:        obj.ebookUrl  || null,
   };
 };
 
@@ -156,7 +158,7 @@ const createBook = async (req, res) => {
     const {
       title, author, isbn, category, publisher, edition, language = 'English',
       totalCopies = 1, shelfLocation, description, coverUrl, condition = 'good',
-      publicationYear, pages, tags,
+      publicationYear, pages, tags, ebookUrl,
     } = req.body;
     if (!title || !author) return res.status(400).json({ error: 'Title and author are required' });
 
@@ -180,6 +182,8 @@ const createBook = async (req, res) => {
       publicationYear: publicationYear || undefined,
       pages:           pages || undefined,
       tags:            tags || [],
+      ebookUrl:        ebookUrl || undefined,
+      hasEbook:        !!ebookUrl,
       addedBy:         req.user.id,
     });
 
@@ -204,7 +208,7 @@ const updateBook = async (req, res) => {
     const {
       title, author, isbn, category, publisher, edition, language,
       totalCopies, shelfLocation, description, coverUrl, condition,
-      publicationYear, pages, tags, isActive,
+      publicationYear, pages, tags, isActive, ebookUrl,
     } = req.body;
 
     // Adjust availableCopies proportionally if totalCopies changes
@@ -214,6 +218,10 @@ const updateBook = async (req, res) => {
       book.totalCopies = totalCopies;
     }
 
+    if (ebookUrl !== undefined) {
+      book.ebookUrl = ebookUrl;
+      book.hasEbook = !!ebookUrl;
+    }
     const fields = { title, author, isbn, category, publisher, edition, language,
       shelfLocation, description, coverUrl, condition, publicationYear, pages, tags, isActive };
     Object.entries(fields).forEach(([k, v]) => { if (v !== undefined) book[k] = v; });

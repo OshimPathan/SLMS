@@ -89,7 +89,7 @@ export default function AdminBooks() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Books Management</h1>
-          <p className="text-sm text-slate-400">{total} books in collection</p>
+          <p className="text-sm text-gray-500">{total} books in collection</p>
         </div>
         <button onClick={openAdd} className="btn-primary">
           <Plus size={16} /> Add Book
@@ -131,29 +131,29 @@ export default function AdminBooks() {
               </thead>
               <tbody>
                 {books.length === 0 && (
-                  <tr><td colSpan={8} className="text-center py-12 text-slate-500">No books found</td></tr>
+                  <tr><td colSpan={8} className="text-center py-12 text-gray-400">No books found</td></tr>
                 )}
                 {books.map(book => (
                   <tr key={book.id}>
                     <td>
-                      <span className="font-mono text-xs bg-slate-700/50 px-2 py-1 rounded-lg text-blue-400">{book.book_id}</span>
+                      <span className="font-mono text-xs bg-gray-200/50 px-2 py-1 rounded-lg text-blue-400">{book.book_id}</span>
                     </td>
                     <td>
-                      <div className="font-medium text-white text-sm max-w-[200px] truncate" title={book.title}>{book.title}</div>
-                      <div className="text-xs text-slate-500 truncate">{book.author}</div>
+                      <div className="font-medium text-gray-900 text-sm max-w-[200px] truncate" title={book.title}>{book.title}</div>
+                      <div className="text-xs text-gray-400 truncate">{book.author}</div>
                     </td>
                     <td>
                       {book.category_name ? (
                         <span className="badge text-xs" style={{ backgroundColor: (book.category_color || '#64748b') + '22', color: book.category_color || '#94a3b8', border: `1px solid ${(book.category_color || '#64748b')}44` }}>
                           {book.category_name}
                         </span>
-                      ) : <span className="text-slate-600 text-xs">—</span>}
+                      ) : <span className="text-gray-500 text-xs">—</span>}
                     </td>
-                    <td className="font-mono text-xs text-slate-400">{book.isbn || '—'}</td>
+                    <td className="font-mono text-xs text-gray-500">{book.isbn || '—'}</td>
                     <td>
-                      <div className="text-sm font-medium text-white">{book.available_copies}<span className="text-slate-500">/{book.total_copies}</span></div>
+                      <div className="text-sm font-medium text-gray-900">{book.available_copies}<span className="text-gray-400">/{book.total_copies}</span></div>
                     </td>
-                    <td className="text-xs text-slate-400">{book.shelf_location || '—'}</td>
+                    <td className="text-xs text-gray-500">{book.shelf_location || '—'}</td>
                     <td>
                       <span className={`badge text-xs ${book.available_copies > 0 ? 'badge-green' : 'badge-red'}`}>
                         {book.available_copies > 0 ? 'Available' : 'Out'}
@@ -162,14 +162,14 @@ export default function AdminBooks() {
                     <td>
                       <div className="flex items-center gap-1">
                         {book.qr_code && (
-                          <button onClick={() => setQrModal(book)} className="btn-ghost p-1.5 text-slate-500 hover:text-cyan-400" title="View QR">
+                          <button onClick={() => setQrModal(book)} className="btn-ghost p-1.5 text-gray-400 hover:text-cyan-400" title="View QR">
                             <QrCode size={14} />
                           </button>
                         )}
-                        <button onClick={() => openEdit(book)} className="btn-ghost p-1.5 text-slate-500 hover:text-blue-400">
+                        <button onClick={() => openEdit(book)} className="btn-ghost p-1.5 text-gray-400 hover:text-blue-600">
                           <Edit2 size={14} />
                         </button>
-                        <button onClick={() => setDeleteConfirm(book)} className="btn-ghost p-1.5 text-slate-500 hover:text-rose-400">
+                        <button onClick={() => setDeleteConfirm(book)} className="btn-ghost p-1.5 text-gray-400 hover:text-rose-600">
                           <Trash2 size={14} />
                         </button>
                       </div>
@@ -179,7 +179,7 @@ export default function AdminBooks() {
               </tbody>
             </table>
           </div>
-          <div className="p-4 border-t border-slate-700/30">
+          <div className="p-4 border-t border-gray-200">
             <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
           </div>
         </div>
@@ -252,7 +252,7 @@ export default function AdminBooks() {
             <textarea rows={3} className="input resize-none" value={form.description} onChange={e => setF('description', e.target.value)} placeholder="Brief book description..." />
           </div>
         </div>
-        <div className="flex gap-3 justify-end mt-6 pt-4 border-t border-slate-700/50">
+        <div className="flex gap-3 justify-end mt-6 pt-4 border-t border-gray-200">
           <button onClick={closeModal} className="btn-secondary">Cancel</button>
           <button onClick={handleSave} disabled={saving} className="btn-primary">
             {saving ? <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Saving...</> : (modal.mode === 'add' ? 'Add Book' : 'Save Changes')}
@@ -262,8 +262,8 @@ export default function AdminBooks() {
 
       {/* Delete Confirm */}
       <Modal open={!!deleteConfirm} onClose={() => setDeleteConfirm(null)} title="Remove Book" size="sm">
-        <p className="text-slate-300 mb-1">Remove <span className="font-semibold text-white">"{deleteConfirm?.title}"</span> from the system?</p>
-        <p className="text-sm text-slate-500 mb-6">Books with active issues cannot be deleted.</p>
+        <p className="text-gray-700 mb-1">Remove <span className="font-semibold text-gray-900">"{deleteConfirm?.title}"</span> from the system?</p>
+        <p className="text-sm text-gray-400 mb-6">Books with active issues cannot be deleted.</p>
         <div className="flex gap-3 justify-end">
           <button onClick={() => setDeleteConfirm(null)} className="btn-secondary">Cancel</button>
           <button onClick={() => handleDelete(deleteConfirm.id)} className="btn-danger">Remove Book</button>
@@ -276,8 +276,8 @@ export default function AdminBooks() {
           <div className="flex flex-col items-center gap-4">
             <img src={qrModal.qr_code} alt="QR Code" className="w-48 h-48 rounded-xl" />
             <div className="text-center">
-              <div className="text-white font-semibold">{qrModal.title}</div>
-              <div className="text-slate-400 text-sm font-mono">{qrModal.book_id}</div>
+              <div className="text-gray-900 font-semibold">{qrModal.title}</div>
+              <div className="text-gray-500 text-sm font-mono">{qrModal.book_id}</div>
             </div>
             <a href={qrModal.qr_code} download={`qr-${qrModal.book_id}.png`} className="btn-cyan">
               Download QR Code

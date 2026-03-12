@@ -34,7 +34,7 @@ export default function AdminActivityLogs() {
   return (
     <div className="space-y-6">
       <div className="page-header">
-        <div><h1 className="page-title">Activity Logs</h1><p className="text-sm text-slate-400">{total} log entries</p></div>
+        <div><h1 className="page-title">Activity Logs</h1><p className="text-sm text-gray-500">{total} log entries</p></div>
         <button onClick={() => load()} className="btn-ghost p-2.5"><RefreshCw size={16} /></button>
       </div>
 
@@ -55,21 +55,21 @@ export default function AdminActivityLogs() {
                 </tr>
               </thead>
               <tbody>
-                {logs.length === 0 && <tr><td colSpan={6} className="text-center py-12 text-slate-500">No logs found</td></tr>}
+                {logs.length === 0 && <tr><td colSpan={6} className="text-center py-12 text-gray-400">No logs found</td></tr>}
                 {logs.map(log => (
                   <tr key={log.id}>
                     <td><span className={`badge ${ACTION_COLORS[log.action] || 'badge-gray'}`}>{log.action}</span></td>
-                    <td className="text-sm text-slate-300 max-w-[240px] truncate">{log.description || '—'}</td>
-                    <td className="text-sm text-white">{log.user_name || 'System'}</td>
+                    <td className="text-sm text-gray-700 max-w-[240px] truncate">{log.description || '—'}</td>
+                    <td className="text-sm text-gray-900">{log.user_name || 'System'}</td>
                     <td><span className="badge badge-gray">{log.user_role || '—'}</span></td>
-                    <td className="text-xs text-slate-500 font-mono">{log.entity ? `${log.entity}` : '—'}</td>
-                    <td className="text-xs text-slate-500">{new Date(log.created_at).toLocaleString()}</td>
+                    <td className="text-xs text-gray-400 font-mono">{log.entity ? `${log.entity}` : '—'}</td>
+                    <td className="text-xs text-gray-400">{new Date(log.created_at).toLocaleString()}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <div className="p-4 border-t border-slate-700/30">
+          <div className="p-4 border-t border-gray-200">
             <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
           </div>
         </div>

@@ -21,7 +21,7 @@ export default function AdminDashboard() {
   }, []);
 
   if (loading) return <div className="flex justify-center py-20"><LoadingSpinner size="lg" /></div>;
-  if (!data) return <div className="text-slate-400 text-center py-20">Failed to load dashboard</div>;
+  if (!data) return <div className="text-gray-500 text-center py-20">Failed to load dashboard</div>;
 
   const { stats, topBooks, monthlyActivity, categoryDistribution, recentActivity } = data;
 
@@ -30,7 +30,7 @@ export default function AdminDashboard() {
       {/* Header */}
       <div>
         <h1 className="page-title">Admin Dashboard</h1>
-        <p className="text-sm text-slate-400">Overview of SmartLib system activity</p>
+        <p className="text-sm text-gray-500">Overview of SmartLib system activity</p>
       </div>
 
       {/* Stat Cards */}
@@ -52,7 +52,7 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Monthly activity */}
         <div className="card p-6">
-          <h3 className="font-semibold text-white mb-4">Monthly Book Issues</h3>
+          <h3 className="font-semibold text-gray-900 mb-4">Monthly Book Issues</h3>
           {monthlyActivity.length > 0 ? (
             <ResponsiveContainer width="100%" height={220}>
               <AreaChart data={monthlyActivity}>
@@ -62,21 +62,21 @@ export default function AdminDashboard() {
                     <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
                 <XAxis dataKey="month" tick={{ fill: '#64748b', fontSize: 11 }} />
                 <YAxis tick={{ fill: '#64748b', fontSize: 11 }} />
-                <Tooltip contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: '0.75rem', color: '#f1f5f9' }} />
+                <Tooltip contentStyle={{ background: '#ffffff', border: '1px solid #d1d5db', borderRadius: '0.75rem', color: '#1f2937' }} />
                 <Area type="monotone" dataKey="issues_count" stroke="#3b82f6" fill="url(#areaGrad)" strokeWidth={2} name="Issues" />
               </AreaChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-48 flex items-center justify-center text-slate-500 text-sm">No activity data yet</div>
+            <div className="h-48 flex items-center justify-center text-gray-400 text-sm">No activity data yet</div>
           )}
         </div>
 
         {/* Category distribution */}
         <div className="card p-6">
-          <h3 className="font-semibold text-white mb-4">Books by Category</h3>
+          <h3 className="font-semibold text-gray-900 mb-4">Books by Category</h3>
           {categoryDistribution.length > 0 ? (
             <ResponsiveContainer width="100%" height={220}>
               <PieChart>
@@ -87,11 +87,11 @@ export default function AdminDashboard() {
                     <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: '0.75rem', color: '#f1f5f9' }} />
+                <Tooltip contentStyle={{ background: '#ffffff', border: '1px solid #d1d5db', borderRadius: '0.75rem', color: '#1f2937' }} />
               </PieChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-48 flex items-center justify-center text-slate-500 text-sm">No category data yet</div>
+            <div className="h-48 flex items-center justify-center text-gray-400 text-sm">No category data yet</div>
           )}
         </div>
       </div>
@@ -100,42 +100,42 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Top books */}
         <div className="card p-6">
-          <h3 className="font-semibold text-white mb-4 flex items-center gap-2"><TrendingUp size={16} className="text-cyan-400" />Most Borrowed Books</h3>
+          <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2"><TrendingUp size={16} className="text-cyan-400" />Most Borrowed Books</h3>
           {topBooks.length > 0 ? (
             <div className="space-y-3">
               {topBooks.map((book, i) => (
                 <div key={i} className="flex items-center gap-3">
-                  <span className="w-6 h-6 rounded-lg bg-slate-700 flex items-center justify-center text-xs font-bold text-slate-400">{i+1}</span>
+                  <span className="w-6 h-6 rounded-lg bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-500">{i+1}</span>
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium text-white truncate">{book.title}</div>
-                    <div className="text-xs text-slate-500">{book.author}</div>
+                    <div className="text-sm font-medium text-gray-900 truncate">{book.title}</div>
+                    <div className="text-xs text-gray-400">{book.author}</div>
                   </div>
                   <div className="text-sm font-bold text-blue-400">{book.times_borrowed}×</div>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-slate-500 text-sm text-center py-6">No borrows yet</p>
+            <p className="text-gray-400 text-sm text-center py-6">No borrows yet</p>
           )}
         </div>
 
         {/* Recent activity */}
         <div className="card p-6">
-          <h3 className="font-semibold text-white mb-4 flex items-center gap-2"><BarChart3 size={16} className="text-blue-400" />Recent Activity</h3>
+          <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2"><BarChart3 size={16} className="text-blue-400" />Recent Activity</h3>
           {recentActivity.length > 0 ? (
             <div className="space-y-2">
               {recentActivity.map((log, i) => (
-                <div key={i} className="flex items-start gap-3 py-2 border-b border-slate-700/30 last:border-0">
+                <div key={i} className="flex items-start gap-3 py-2 border-b border-gray-200 last:border-0">
                   <div className="w-2 h-2 rounded-full bg-blue-400 mt-1.5 flex-shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm text-slate-300 truncate">{log.description}</div>
-                    <div className="text-xs text-slate-600">{log.user_name} · {new Date(log.created_at).toLocaleString()}</div>
+                    <div className="text-sm text-gray-700 truncate">{log.description}</div>
+                    <div className="text-xs text-gray-500">{log.user_name} · {new Date(log.created_at).toLocaleString()}</div>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-slate-500 text-sm text-center py-6">No recent activity</p>
+            <p className="text-gray-400 text-sm text-center py-6">No recent activity</p>
           )}
         </div>
       </div>

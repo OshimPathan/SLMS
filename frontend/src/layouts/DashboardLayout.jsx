@@ -6,7 +6,7 @@ import {
   LayoutDashboard, BookOpen, Library, Users, BookMarked, DollarSign,
   BarChart3, Bell, Settings, LogOut, Menu, X, ChevronRight,
   ArrowLeftRight, BookCheck, List, Tag, ScrollText, UserCircle,
-  BookCopy, AlertCircle, History, Bookmark, Activity,
+  BookCopy, AlertCircle, History, Bookmark, Activity, MessageSquarePlus,
 } from 'lucide-react';
 import SmartLibLogo from '../components/ui/SmartLibLogo';
 import NotificationBadge from '../components/ui/NotificationBadge';
@@ -22,6 +22,7 @@ const ADMIN_NAV = [
   { to: '/admin/reports',        icon: BarChart3,       label: 'Reports' },
   { to: '/admin/notifications',  icon: Bell,            label: 'Notifications' },
   { to: '/admin/activity-logs',  icon: Activity,        label: 'Activity Logs' },
+  { to: '/admin/suggestions',    icon: MessageSquarePlus, label: 'Suggestions' },
   { to: '/admin/settings',       icon: Settings,        label: 'Settings' },
 ];
 
@@ -41,13 +42,14 @@ const STUDENT_NAV = [
   { to: '/student/reservations',  icon: Bookmark,        label: 'Reservations' },
   { to: '/student/fines',         icon: AlertCircle,     label: 'My Fines' },
   { to: '/student/notifications', icon: Bell,            label: 'Notifications' },
+  { to: '/student/suggestions',   icon: MessageSquarePlus, label: 'Suggestions' },
 ];
 
 // Role-specific accent palette
 const ROLE_ACCENT = {
-  admin:   { active: 'bg-cyan-600/15 text-cyan-300 border-cyan-500/30',   icon: 'text-cyan-400',   bar: 'bg-cyan-400',   avatar: 'from-cyan-500 to-blue-600',   badge: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30' },
-  staff:   { active: 'bg-blue-600/15 text-blue-300 border-blue-500/30',   icon: 'text-blue-400',   bar: 'bg-blue-400',   avatar: 'from-blue-500 to-cyan-500',   badge: 'bg-blue-500/15 text-blue-400 border-blue-500/30' },
-  student: { active: 'bg-purple-600/15 text-purple-300 border-purple-500/30', icon: 'text-purple-400', bar: 'bg-purple-400', avatar: 'from-purple-500 to-violet-600', badge: 'bg-purple-500/15 text-purple-400 border-purple-500/30' },
+  admin:   { active: 'bg-cyan-50 text-cyan-700 border-cyan-200',     icon: 'text-cyan-600',   bar: 'bg-cyan-500',   avatar: 'from-cyan-500 to-blue-600',   badge: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
+  staff:   { active: 'bg-blue-50 text-blue-700 border-blue-200',     icon: 'text-blue-600',   bar: 'bg-blue-500',   avatar: 'from-blue-500 to-cyan-500',   badge: 'bg-blue-50 text-blue-700 border-blue-200' },
+  student: { active: 'bg-purple-50 text-purple-700 border-purple-200', icon: 'text-purple-600', bar: 'bg-purple-500', avatar: 'from-purple-500 to-violet-600', badge: 'bg-purple-50 text-purple-700 border-purple-200' },
 };
 
 export default function DashboardLayout({ role }) {
@@ -73,13 +75,13 @@ export default function DashboardLayout({ role }) {
   }, [user, location.pathname]);
 
   return (
-    <div className="flex h-screen bg-slate-950 overflow-hidden">
+    <div className="flex h-screen bg-gray-50 overflow-hidden">
       {/* Mobile overlay */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm z-30 lg:hidden"
+            className="fixed inset-0 bg-black/30 backdrop-blur-sm z-30 lg:hidden"
             onClick={() => setMobileOpen(false)}
           />
         )}
@@ -90,16 +92,16 @@ export default function DashboardLayout({ role }) {
         animate={{ width: sidebarOpen ? 260 : 72 }}
         transition={{ duration: 0.25, ease: 'easeInOut' }}
         className={`fixed lg:relative z-40 h-full flex flex-col overflow-hidden
-          bg-slate-900 border-r border-slate-800/80
+          bg-white border-r border-gray-200
           ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
           transition-transform lg:transition-none`}
         style={{ minWidth: sidebarOpen ? 260 : 72 }}
       >
         {/* Subtle sidebar top accent */}
-        <div className={`absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent ${role === 'admin' ? 'via-cyan-500/50' : role === 'staff' ? 'via-blue-500/50' : 'via-purple-500/50'} to-transparent`} />
+        <div className={`absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent ${role === 'admin' ? 'via-cyan-500' : role === 'staff' ? 'via-blue-500' : 'via-purple-500'} to-transparent opacity-60`} />
 
         {/* Logo area */}
-        <div className="flex items-center gap-3 px-4 py-4 border-b border-slate-800/70 min-h-[64px] flex-shrink-0">
+        <div className="flex items-center gap-3 px-4 py-4 border-b border-gray-100 min-h-[64px] flex-shrink-0">
           <div className="flex-shrink-0">
             <SmartLibLogo size={34} />
           </div>
@@ -112,8 +114,8 @@ export default function DashboardLayout({ role }) {
                 transition={{ duration: 0.15 }}
                 className="min-w-0"
               >
-                <div className="font-bold text-white text-[15px] tracking-tight leading-none">SmartLib</div>
-                <div className="text-[10px] text-slate-500 uppercase tracking-widest mt-1">Library System</div>
+                <div className="font-bold text-gray-900 text-[15px] tracking-tight leading-none">SmartLib</div>
+                <div className="text-[10px] text-gray-400 uppercase tracking-widest mt-1">Library System</div>
               </motion.div>
             )}
           </AnimatePresence>
@@ -130,7 +132,7 @@ export default function DashboardLayout({ role }) {
                 `flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-150 group relative
                 ${isActive
                   ? `${accent.active} border`
-                  : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 border border-transparent'}`
+                  : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50 border border-transparent'}`
               }
             >
               {({ isActive }) => (
@@ -144,7 +146,7 @@ export default function DashboardLayout({ role }) {
                   )}
                   <Icon
                     size={17}
-                    className={`flex-shrink-0 transition-colors ${isActive ? accent.icon : 'group-hover:text-slate-200'}`}
+                    className={`flex-shrink-0 transition-colors ${isActive ? accent.icon : 'group-hover:text-gray-700'}`}
                   />
                   <AnimatePresence>
                     {sidebarOpen && (
@@ -171,14 +173,14 @@ export default function DashboardLayout({ role }) {
         </nav>
 
         {/* Bottom: user + logout + collapse */}
-        <div className="border-t border-slate-800/70 p-3 space-y-1 flex-shrink-0">
+        <div className="border-t border-gray-100 p-3 space-y-1 flex-shrink-0">
           {/* User profile link */}
           <NavLink
             to={`/${role}/profile`}
             title={!sidebarOpen ? user?.name : undefined}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-800/50 text-slate-400 hover:text-white transition-all group border border-transparent hover:border-slate-700/40"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-50 text-gray-500 hover:text-gray-900 transition-all group border border-transparent hover:border-gray-200"
           >
-            <div className={`w-7 h-7 rounded-full bg-gradient-to-br ${accent.avatar} flex items-center justify-center text-white text-xs font-bold flex-shrink-0 ring-2 ring-slate-700 group-hover:ring-slate-600 transition-all`}>
+            <div className={`w-7 h-7 rounded-full bg-gradient-to-br ${accent.avatar} flex items-center justify-center text-white text-xs font-bold flex-shrink-0 ring-2 ring-gray-100 group-hover:ring-gray-200 transition-all`}>
               {user?.name?.[0]?.toUpperCase() || 'U'}
             </div>
             <AnimatePresence>
@@ -189,7 +191,7 @@ export default function DashboardLayout({ role }) {
                   exit={{ opacity: 0 }}
                   className="min-w-0 flex-1"
                 >
-                  <div className="text-sm font-medium text-white truncate leading-tight">{user?.name}</div>
+                  <div className="text-sm font-medium text-gray-900 truncate leading-tight">{user?.name}</div>
                   <div className={`text-[10px] px-1.5 py-0.5 rounded-md mt-0.5 inline-block font-semibold uppercase tracking-wide border ${accent.badge}`}>
                     {user?.role}
                   </div>
@@ -202,7 +204,7 @@ export default function DashboardLayout({ role }) {
           <button
             onClick={logout}
             title={!sidebarOpen ? 'Logout' : undefined}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-rose-500/10 text-slate-500 hover:text-rose-400 transition-all w-full border border-transparent hover:border-rose-500/20"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-rose-50 text-gray-400 hover:text-rose-600 transition-all w-full border border-transparent hover:border-rose-200"
           >
             <LogOut size={17} className="flex-shrink-0" />
             <AnimatePresence>
@@ -223,7 +225,7 @@ export default function DashboardLayout({ role }) {
           <button
             onClick={() => setSidebarOpen(v => !v)}
             title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-            className="hidden lg:flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-800/50 text-slate-600 hover:text-slate-300 transition-all w-full"
+            className="hidden lg:flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-gray-50 text-gray-400 hover:text-gray-600 transition-all w-full"
           >
             <motion.div animate={{ rotate: sidebarOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
               <ChevronRight size={15} />
@@ -234,7 +236,7 @@ export default function DashboardLayout({ role }) {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="text-xs text-slate-600"
+                  className="text-xs text-gray-400"
                 >
                   Collapse
                 </motion.span>
@@ -247,17 +249,17 @@ export default function DashboardLayout({ role }) {
       {/* ── Main area ────────────────────────────────────────── */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Top bar */}
-        <header className="h-14 border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-sm flex items-center justify-between px-4 lg:px-6 flex-shrink-0 gap-4">
+        <header className="h-14 border-b border-gray-200 bg-white/80 backdrop-blur-sm flex items-center justify-between px-4 lg:px-6 flex-shrink-0 gap-4">
           {/* Mobile menu button */}
           <button onClick={() => setMobileOpen(true)} className="lg:hidden btn-ghost p-2 -ml-2">
             <Menu size={20} />
           </button>
 
           {/* Breadcrumb / route title */}
-          <div className="hidden lg:flex items-center gap-2 text-sm text-slate-500 min-w-0 flex-1">
-            <span className="text-slate-600 capitalize">{role}</span>
-            <span className="text-slate-700">/</span>
-            <span className="text-slate-300 font-medium capitalize truncate">
+          <div className="hidden lg:flex items-center gap-2 text-sm text-gray-400 min-w-0 flex-1">
+            <span className="text-gray-500 capitalize">{role}</span>
+            <span className="text-gray-300">/</span>
+            <span className="text-gray-700 font-medium capitalize truncate">
               {location.pathname.split('/').filter(Boolean).slice(1).join(' / ') || 'dashboard'}
             </span>
           </div>
@@ -265,14 +267,14 @@ export default function DashboardLayout({ role }) {
           {/* Right side */}
           <div className="flex items-center gap-3 ml-auto">
             <span className={`badge text-[10px] uppercase font-bold border ${accent.badge}`}>{role}</span>
-            <div className={`w-7 h-7 rounded-full bg-gradient-to-br ${accent.avatar} flex items-center justify-center text-white text-xs font-bold ring-2 ring-slate-800`}>
+            <div className={`w-7 h-7 rounded-full bg-gradient-to-br ${accent.avatar} flex items-center justify-center text-white text-xs font-bold ring-2 ring-gray-100`}>
               {user?.name?.[0]?.toUpperCase() || 'U'}
             </div>
           </div>
         </header>
 
         {/* Page content */}
-        <main className="flex-1 overflow-y-auto p-4 lg:p-6 bg-slate-950">
+        <main className="flex-1 overflow-y-auto p-4 lg:p-6 bg-gray-50">
           <motion.div
             key={location.pathname}
             initial={{ opacity: 0, y: 8 }}

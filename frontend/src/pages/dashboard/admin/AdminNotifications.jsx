@@ -47,7 +47,7 @@ export default function AdminNotifications() {
   return (
     <div className="space-y-6">
       <div className="page-header">
-        <div><h1 className="page-title">Notifications</h1><p className="text-sm text-slate-400">{notifications.length} total notifications</p></div>
+        <div><h1 className="page-title">Notifications</h1><p className="text-sm text-gray-500">{notifications.length} total notifications</p></div>
         <button onClick={() => setModal(true)} className="btn-primary"><Send size={16} /> Send Notification</button>
       </div>
 
@@ -68,18 +68,18 @@ export default function AdminNotifications() {
                 </tr>
               </thead>
               <tbody>
-                {notifications.length === 0 && <tr><td colSpan={6} className="text-center py-12 text-slate-500">No notifications</td></tr>}
+                {notifications.length === 0 && <tr><td colSpan={6} className="text-center py-12 text-gray-400">No notifications</td></tr>}
                 {notifications.map(n => (
                   <tr key={n.id}>
-                    <td className="text-sm text-white">{n.user_name}</td>
-                    <td className="text-sm text-slate-300 max-w-[200px]">
+                    <td className="text-sm text-gray-900">{n.user_name}</td>
+                    <td className="text-sm text-gray-700 max-w-[200px]">
                       <div className="truncate font-medium">{n.title}</div>
-                      <div className="text-xs text-slate-500 truncate mt-0.5">{n.message.split('\n')[0]}</div>
+                      <div className="text-xs text-gray-400 truncate mt-0.5">{n.message.split('\n')[0]}</div>
                     </td>
                     <td><span className={`badge ${typeColors[n.type] || 'badge-gray'}`}>{n.type}</span></td>
-                    <td className="text-xs text-slate-500">{n.book_title || '—'}</td>
+                    <td className="text-xs text-gray-400">{n.book_title || '—'}</td>
                     <td><span className={`badge ${n.is_read ? 'badge-green' : 'badge-gray'}`}>{n.is_read ? 'Read' : 'Unread'}</span></td>
-                    <td className="text-xs text-slate-500">{new Date(n.created_at).toLocaleString()}</td>
+                    <td className="text-xs text-gray-400">{new Date(n.created_at).toLocaleString()}</td>
                   </tr>
                 ))}
               </tbody>
@@ -112,7 +112,7 @@ export default function AdminNotifications() {
             <textarea rows={4} className="input resize-none" value={form.message} onChange={e => setForm(p => ({ ...p, message: e.target.value }))} placeholder="Notification message..." />
           </div>
         </div>
-        <div className="flex gap-3 justify-end mt-6 pt-4 border-t border-slate-700/50">
+        <div className="flex gap-3 justify-end mt-6 pt-4 border-t border-gray-200">
           <button onClick={() => setModal(false)} className="btn-secondary">Cancel</button>
           <button onClick={handleSend} disabled={saving} className="btn-primary">
             {saving ? 'Sending...' : <><Send size={14} /> Send</>}

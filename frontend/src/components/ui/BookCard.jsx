@@ -13,8 +13,8 @@ export default function BookCard({ book, actions, compact = false }) {
         {book.cover_url ? (
           <img src={book.cover_url} alt={book.title} className="w-full h-36 object-cover rounded-xl" />
         ) : (
-          <div className="w-full h-36 rounded-xl bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center">
-            <BookOpen size={40} className="text-slate-500" />
+          <div className="w-full h-36 rounded-xl bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+            <BookOpen size={40} className="text-gray-400" />
           </div>
         )}
         <div className={`absolute top-2 right-2 badge border ${availabilityColor} text-[10px]`}>
@@ -29,21 +29,21 @@ export default function BookCard({ book, actions, compact = false }) {
       </div>
 
       <div className="flex-1 space-y-1.5">
-        <h3 className="text-sm font-semibold text-white leading-snug line-clamp-2">{book.title}</h3>
-        <p className="text-xs text-slate-400">{book.author}</p>
+        <h3 className="text-sm font-semibold text-gray-900 leading-snug line-clamp-2">{book.title}</h3>
+        <p className="text-xs text-gray-500">{book.author}</p>
         {!compact && (
           <>
-            <div className="flex items-center gap-1 text-xs text-slate-500">
+            <div className="flex items-center gap-1 text-xs text-gray-400">
               <Hash size={11} />
               <span className="font-mono">{book.book_id}</span>
             </div>
             {book.shelf_location && (
-              <div className="flex items-center gap-1 text-xs text-slate-500">
+              <div className="flex items-center gap-1 text-xs text-gray-400">
                 <MapPin size={11} />
                 <span>{book.shelf_location}</span>
               </div>
             )}
-            <div className="flex items-center gap-1 text-xs text-slate-500">
+            <div className="flex items-center gap-1 text-xs text-gray-400">
               <Copy size={11} />
               <span>{book.available_copies}/{book.total_copies} copies</span>
             </div>
@@ -51,7 +51,7 @@ export default function BookCard({ book, actions, compact = false }) {
         )}
       </div>
 
-      {actions && <div className="flex gap-2 pt-2 border-t border-slate-700/40">{actions}</div>}
+      {actions && <div className="flex gap-2 pt-2 border-t border-gray-200">{actions}</div>}
     </motion.div>
   );
 }

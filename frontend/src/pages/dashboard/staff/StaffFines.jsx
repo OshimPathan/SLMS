@@ -38,7 +38,7 @@ export default function StaffFines() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Collect Fines</h1>
-          <p className="text-sm text-slate-400">Pending: <span className="text-rose-400 font-semibold">${total.toFixed(2)}</span></p>
+          <p className="text-sm text-gray-500">Pending: <span className="text-rose-400 font-semibold">${total.toFixed(2)}</span></p>
         </div>
       </div>
 
@@ -52,15 +52,15 @@ export default function StaffFines() {
                 <tr><th>Fine No.</th><th>Student</th><th>Book</th><th>Days Overdue</th><th>Amount</th><th>Date</th><th>Action</th></tr>
               </thead>
               <tbody>
-                {fines.length === 0 && <tr><td colSpan={7} className="text-center py-12 text-slate-500">No pending fines</td></tr>}
+                {fines.length === 0 && <tr><td colSpan={7} className="text-center py-12 text-gray-400">No pending fines</td></tr>}
                 {fines.map(f => (
                   <tr key={f.id}>
                     <td className="font-mono text-xs text-amber-400">{f.fine_number}</td>
-                    <td><div className="text-sm text-white">{f.user_name}</div><div className="text-xs text-slate-500">{f.student_id}</div></td>
-                    <td className="text-sm text-slate-400">{f.book_title || '—'}</td>
+                    <td><div className="text-sm text-gray-900">{f.user_name}</div><div className="text-xs text-gray-400">{f.student_id}</div></td>
+                    <td className="text-sm text-gray-500">{f.book_title || '—'}</td>
                     <td className="text-sm text-rose-400 font-medium">{f.days_overdue} days</td>
-                    <td className="text-sm font-bold text-white">${parseFloat(f.amount).toFixed(2)}</td>
-                    <td className="text-xs text-slate-500">{new Date(f.created_at).toLocaleDateString()}</td>
+                    <td className="text-sm font-bold text-gray-900">${parseFloat(f.amount).toFixed(2)}</td>
+                    <td className="text-xs text-gray-400">{new Date(f.created_at).toLocaleDateString()}</td>
                     <td>
                       <button onClick={() => setCollectModal(f)} className="btn-success btn-sm gap-1">
                         <DollarSign size={13} /> Collect
@@ -80,9 +80,9 @@ export default function StaffFines() {
             <DollarSign size={28} className="text-amber-400" />
           </div>
           <div>
-            <div className="text-white font-medium">{collectModal?.user_name}</div>
-            <div className="text-3xl font-bold text-white mt-2">${parseFloat(collectModal?.amount || 0).toFixed(2)}</div>
-            <div className="text-sm text-slate-400 mt-1">{collectModal?.fine_number}</div>
+            <div className="text-gray-900 font-medium">{collectModal?.user_name}</div>
+            <div className="text-3xl font-bold text-gray-900 mt-2">${parseFloat(collectModal?.amount || 0).toFixed(2)}</div>
+            <div className="text-sm text-gray-500 mt-1">{collectModal?.fine_number}</div>
           </div>
         </div>
         <div className="flex gap-3 justify-end">

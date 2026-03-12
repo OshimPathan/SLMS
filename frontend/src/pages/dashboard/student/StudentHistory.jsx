@@ -28,7 +28,7 @@ export default function StudentHistory() {
     <div className="space-y-6">
       <div>
         <h1 className="page-title">My Books</h1>
-        <p className="text-sm text-slate-400">{total} total borrows</p>
+        <p className="text-sm text-gray-500">{total} total borrows</p>
       </div>
 
       {loading ? (
@@ -37,30 +37,30 @@ export default function StudentHistory() {
         <div className="space-y-3">
           {history.length === 0 && (
             <div className="card p-12 text-center">
-              <BookOpen size={40} className="mx-auto text-slate-700 mb-3" />
-              <p className="text-slate-500">You haven't borrowed any books yet</p>
+              <BookOpen size={40} className="mx-auto text-gray-400 mb-3" />
+              <p className="text-gray-400">You haven't borrowed any books yet</p>
             </div>
           )}
           {history.map(item => (
             <div key={item.id} className="card p-4">
               <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-xl bg-slate-700/60 flex items-center justify-center flex-shrink-0">
+                <div className="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <BookOpen size={22} className="text-blue-400" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="font-semibold text-white">{item.title}</div>
-                      <div className="text-sm text-slate-400">{item.author}</div>
+                      <div className="font-semibold text-gray-900">{item.title}</div>
+                      <div className="text-sm text-gray-500">{item.author}</div>
                     </div>
                     <span className={`badge ${statusBadge[item.status] || 'badge-gray'} flex-shrink-0`}>{item.status}</span>
                   </div>
                   <div className="flex flex-wrap gap-4 mt-2">
-                    <div className="text-xs"><span className="text-slate-500">Issued: </span><span className="text-slate-300">{new Date(item.issue_date).toLocaleDateString()}</span></div>
-                    <div className="text-xs"><span className="text-slate-500">Due: </span><span className="text-slate-300">{new Date(item.due_date).toLocaleDateString()}</span></div>
-                    {item.return_date && <div className="text-xs"><span className="text-slate-500">Returned: </span><span className="text-slate-300">{new Date(item.return_date).toLocaleDateString()}</span></div>}
+                    <div className="text-xs"><span className="text-gray-400">Issued: </span><span className="text-gray-700">{new Date(item.issue_date).toLocaleDateString()}</span></div>
+                    <div className="text-xs"><span className="text-gray-400">Due: </span><span className="text-gray-700">{new Date(item.due_date).toLocaleDateString()}</span></div>
+                    {item.return_date && <div className="text-xs"><span className="text-gray-400">Returned: </span><span className="text-gray-700">{new Date(item.return_date).toLocaleDateString()}</span></div>}
                     {item.days_overdue > 0 && <div className="text-xs"><span className="text-rose-400 font-medium">{item.days_overdue} days overdue</span></div>}
-                    {item.fine_amount > 0 && <div className="text-xs"><span className="text-slate-500">Fine: </span><span className={item.fine_paid || item.fine_waived ? 'text-emerald-400' : 'text-rose-400'}>${parseFloat(item.fine_amount).toFixed(2)} {item.fine_paid ? '(Paid)' : item.fine_waived ? '(Waived)' : '(Pending)'}</span></div>}
+                    {item.fine_amount > 0 && <div className="text-xs"><span className="text-gray-400">Fine: </span><span className={item.fine_paid || item.fine_waived ? 'text-emerald-400' : 'text-rose-400'}>${parseFloat(item.fine_amount).toFixed(2)} {item.fine_paid ? '(Paid)' : item.fine_waived ? '(Waived)' : '(Pending)'}</span></div>}
                   </div>
                 </div>
               </div>

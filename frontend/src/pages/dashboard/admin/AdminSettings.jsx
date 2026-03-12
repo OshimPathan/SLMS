@@ -67,14 +67,14 @@ export default function AdminSettings() {
     <div className="space-y-6 max-w-3xl">
       <div>
         <h1 className="page-title">Library Settings</h1>
-        <p className="text-sm text-slate-400">Configure library rules and preferences</p>
+        <p className="text-sm text-gray-500">Configure library rules and preferences</p>
       </div>
 
       {groups.map(({ label, icon: Icon, color, keys }) => (
         <div key={label} className="card p-6">
-          <div className="flex items-center gap-2 mb-5 pb-3 border-b border-slate-700/50">
+          <div className="flex items-center gap-2 mb-5 pb-3 border-b border-gray-200">
             <Icon size={18} className={color} />
-            <h2 className="font-semibold text-white">{label}</h2>
+            <h2 className="font-semibold text-gray-900">{label}</h2>
           </div>
           <div className="space-y-4">
             {keys.map(key => (

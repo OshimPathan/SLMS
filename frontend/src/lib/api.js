@@ -73,6 +73,10 @@ export const adminAPI = {
   sendNotification: (data)   => api.post('/admin/notifications', data),
   // Logs
   getActivityLogs: (params)  => api.get('/admin/activity-logs', { params }),
+  // Suggestions
+  getSuggestions:   (params)  => api.get('/admin/suggestions', { params }),
+  updateSuggestionStatus: (id, data) => api.put(`/admin/suggestions/${id}/status`, data),
+  fulfillSuggestion: (id, data) => api.post(`/admin/suggestions/${id}/fulfill`, data),
 };
 
 // ── Staff ──
@@ -97,12 +101,19 @@ export const studentAPI = {
   markAllRead:         ()      => api.put('/student/notifications/all/read', {}),
   reserveBook:         (data)  => api.post('/student/reserve', data),
   cancelReservation:   (id)    => api.delete(`/student/reserve/${id}`),
+  // Suggestions
+  createSuggestion:    (data)  => api.post('/student/suggestions', data),
+  getMySuggestions:    (params)=> api.get('/student/suggestions', { params }),
+  getAllSuggestions:   (params)=> api.get('/student/suggestions/all', { params }),
+  upvoteSuggestion:   (id)    => api.put(`/student/suggestions/${id}/upvote`, {}),
 };
 
 // ── Public books ──
 export const booksAPI = {
-  search: (params) => api.get('/books', { params }),
-  get:    (id)     => api.get(`/books/${id}`),
+  search:       (params) => api.get('/books', { params }),
+  get:          (id)     => api.get(`/books/${id}`),
+  availability: (id)    => api.get(`/books/${id}/availability`),
+  categories:   ()      => api.get('/books/categories/list'),
 };
 
 export default api;

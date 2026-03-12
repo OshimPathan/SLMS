@@ -49,7 +49,7 @@ export default function AdminCategories() {
   return (
     <div className="space-y-6">
       <div className="page-header">
-        <div><h1 className="page-title">Categories</h1><p className="text-sm text-slate-400">{categories.length} categories</p></div>
+        <div><h1 className="page-title">Categories</h1><p className="text-sm text-gray-500">{categories.length} categories</p></div>
         <button onClick={openAdd} className="btn-primary"><Plus size={16} /> Add Category</button>
       </div>
 
@@ -58,22 +58,22 @@ export default function AdminCategories() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {categories.map(cat => (
-            <div key={cat.id} className="card p-5 flex items-start gap-4 hover:border-slate-600/60 transition-all">
+            <div key={cat.id} className="card p-5 flex items-start gap-4 hover:border-gray-300/60 transition-all">
               <div className="w-12 h-12 rounded-xl flex items-center justify-center text-xl flex-shrink-0"
                 style={{ backgroundColor: cat.color + '22', border: `1.5px solid ${cat.color}44` }}>
                 <Tag size={20} style={{ color: cat.color }} />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="font-semibold text-white">{cat.name}</div>
-                <div className="text-xs text-slate-500 mt-0.5 line-clamp-1">{cat.description || 'No description'}</div>
+                <div className="font-semibold text-gray-900">{cat.name}</div>
+                <div className="text-xs text-gray-400 mt-0.5 line-clamp-1">{cat.description || 'No description'}</div>
                 <div className="flex items-center gap-2 mt-2">
                   <span className="badge badge-blue">{cat.book_count} books</span>
                   <span className={`badge ${cat.is_active ? 'badge-green' : 'badge-gray'}`}>{cat.is_active ? 'Active' : 'Inactive'}</span>
                 </div>
               </div>
               <div className="flex flex-col gap-1">
-                <button onClick={() => openEdit(cat)} className="btn-ghost p-1.5 text-slate-500 hover:text-blue-400"><Edit2 size={14} /></button>
-                <button onClick={() => setDeleteConfirm(cat)} className="btn-ghost p-1.5 text-slate-500 hover:text-rose-400"><Trash2 size={14} /></button>
+                <button onClick={() => openEdit(cat)} className="btn-ghost p-1.5 text-gray-400 hover:text-blue-600"><Edit2 size={14} /></button>
+                <button onClick={() => setDeleteConfirm(cat)} className="btn-ghost p-1.5 text-gray-400 hover:text-rose-600"><Trash2 size={14} /></button>
               </div>
             </div>
           ))}
@@ -95,13 +95,13 @@ export default function AdminCategories() {
             <div className="flex flex-wrap gap-2 mt-1">
               {COLORS.map(c => (
                 <button key={c} onClick={() => setF('color', c)}
-                  className={`w-7 h-7 rounded-lg transition-transform hover:scale-110 ${form.color === c ? 'ring-2 ring-white ring-offset-2 ring-offset-slate-800' : ''}`}
+                  className={`w-7 h-7 rounded-lg transition-transform hover:scale-110 ${form.color === c ? 'ring-2 ring-white ring-offset-2 ring-offset-white' : ''}`}
                   style={{ backgroundColor: c }} />
               ))}
             </div>
           </div>
         </div>
-        <div className="flex gap-3 justify-end mt-6 pt-4 border-t border-slate-700/50">
+        <div className="flex gap-3 justify-end mt-6 pt-4 border-t border-gray-200">
           <button onClick={() => setModal({ open: false, mode: 'add', cat: null })} className="btn-secondary">Cancel</button>
           <button onClick={handleSave} disabled={saving} className="btn-primary">
             {saving ? 'Saving...' : modal.mode === 'add' ? 'Create' : 'Update'}
@@ -110,7 +110,7 @@ export default function AdminCategories() {
       </Modal>
 
       <Modal open={!!deleteConfirm} onClose={() => setDeleteConfirm(null)} title="Delete Category" size="sm">
-        <p className="text-slate-300 mb-6">Delete <span className="font-semibold text-white">"{deleteConfirm?.name}"</span>? Books in this category will be uncategorized.</p>
+        <p className="text-gray-700 mb-6">Delete <span className="font-semibold text-gray-900">"{deleteConfirm?.name}"</span>? Books in this category will be uncategorized.</p>
         <div className="flex gap-3 justify-end">
           <button onClick={() => setDeleteConfirm(null)} className="btn-secondary">Cancel</button>
           <button onClick={() => handleDelete(deleteConfirm.id)} className="btn-danger">Delete</button>

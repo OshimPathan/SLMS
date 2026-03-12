@@ -137,10 +137,19 @@ async function seed() {
      "O'Reilly", '2nd', 3, 'C-302', 'Practical statistics for data scientists', ['statistics', 'data-science']],
   ];
 
+  // Some books have eBook URLs (for demo purposes)
+  const ebookUrls = {
+    'Clean Code': 'https://archive.org/details/clean-code-demo',
+    'Python for Data Science Handbook': 'https://jakevdp.github.io/PythonDataScienceHandbook/',
+    'Deep Learning': 'https://www.deeplearningbook.org/',
+    'Sapiens': 'https://archive.org/details/sapiens-demo',
+  };
+
   let booksCreated = 0;
   for (const [title, author, isbn, catName, publisher, edition, copies, shelf, description, tags] of bookData) {
     const qrData = JSON.stringify({ title, author, isbn });
     const qrCode = await QRCode.toDataURL(qrData);
+    const ebookUrl = ebookUrls[title] || null;
     await Book.create({
       title, author, isbn,
       category:       catMap[catName],
@@ -155,6 +164,7 @@ async function seed() {
       condition:      'good',
       tags,
       addedBy:        admin._id,
+      ...(ebookUrl ? { ebookUrl, hasEbook: true } : {}),
     });
     booksCreated++;
   }

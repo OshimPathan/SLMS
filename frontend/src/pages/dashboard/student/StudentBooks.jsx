@@ -46,7 +46,7 @@ export default function StudentBooks() {
   return (
     <div className="space-y-6">
       <div className="page-header">
-        <div><h1 className="page-title">Browse Books</h1><p className="text-sm text-slate-400">{total} books in collection</p></div>
+        <div><h1 className="page-title">Browse Books</h1><p className="text-sm text-gray-500">{total} books in collection</p></div>
       </div>
 
       <div className="card p-4 flex flex-wrap gap-3">
@@ -75,7 +75,7 @@ export default function StudentBooks() {
                 }
               />
             ))}
-            {books.length === 0 && <div className="col-span-full text-slate-500 text-center py-16">No books found</div>}
+            {books.length === 0 && <div className="col-span-full text-gray-400 text-center py-16">No books found</div>}
           </div>
           <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
         </>
@@ -88,11 +88,11 @@ export default function StudentBooks() {
               {detailModal.cover_url ? (
                 <img src={detailModal.cover_url} alt={detailModal.title} className="w-24 h-32 object-cover rounded-xl flex-shrink-0" />
               ) : (
-                <div className="w-24 h-32 bg-slate-700 rounded-xl flex items-center justify-center flex-shrink-0"><BookOpen size={28} className="text-slate-500" /></div>
+                <div className="w-24 h-32 bg-gray-200 rounded-xl flex items-center justify-center flex-shrink-0"><BookOpen size={28} className="text-gray-400" /></div>
               )}
               <div className="flex-1 min-w-0">
-                <h3 className="font-bold text-white text-lg leading-snug">{detailModal.title}</h3>
-                <p className="text-slate-400 mt-1">{detailModal.author}</p>
+                <h3 className="font-bold text-gray-900 text-lg leading-snug">{detailModal.title}</h3>
+                <p className="text-gray-500 mt-1">{detailModal.author}</p>
                 <div className="flex items-center gap-2 mt-2 flex-wrap">
                   {detailModal.category_name && (
                     <span className="badge text-xs" style={{ backgroundColor: (detailModal.category_color || '#64748b') + '22', color: detailModal.category_color || '#94a3b8' }}>
@@ -113,15 +113,15 @@ export default function StudentBooks() {
                 ['Language', detailModal.language || '—'], ['Pages', detailModal.pages || '—'],
                 ['Total Copies', detailModal.total_copies], ['Shelf', detailModal.shelf_location || '—'],
               ].map(([k, v]) => (
-                <div key={k}><span className="text-slate-500 text-xs block">{k}</span><span className="text-slate-300">{v}</span></div>
+                <div key={k}><span className="text-gray-400 text-xs block">{k}</span><span className="text-gray-700">{v}</span></div>
               ))}
             </div>
 
             {detailModal.description && (
-              <div><p className="text-sm text-slate-400 leading-relaxed">{detailModal.description}</p></div>
+              <div><p className="text-sm text-gray-500 leading-relaxed">{detailModal.description}</p></div>
             )}
 
-            <div className="pt-4 border-t border-slate-700/50">
+            <div className="pt-4 border-t border-gray-200">
               <button onClick={() => handleReserve(detailModal)} disabled={reserving === detailModal.id}
                 className="btn-primary w-full justify-center">
                 {reserving === detailModal.id ? 'Reserving...' : <><Bookmark size={16} />{detailModal.available_copies > 0 ? 'Reserve This Book' : 'Join Waitlist'}</>}

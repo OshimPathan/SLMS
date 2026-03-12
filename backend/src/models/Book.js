@@ -118,6 +118,10 @@ const bookSchema = new mongoose.Schema(
 
     tags: { type: [String], default: [] },
 
+    // ── E-Book / Digital ──────────────────────────────────────────────
+    ebookUrl:     { type: String, trim: true },   // URL to downloadable PDF
+    hasEbook:     { type: Boolean, default: false },
+
     // ── Metrics ───────────────────────────────────────────────────────
     isActive:     { type: Boolean, default: true, index: true },
     timesBorrowed:{ type: Number, default: 0, min: 0 },
