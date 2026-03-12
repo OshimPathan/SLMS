@@ -10,7 +10,7 @@ import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 const EMPTY_BOOK = {
   title: '', author: '', isbn: '', category_id: '', publisher: '', edition: '',
   language: 'English', total_copies: 1, shelf_location: '', description: '',
-  cover_url: '', condition: 'good', publication_year: '', pages: '',
+  cover_url: '', condition: 'good', publication_year: '', pages: '', ebook_url: '',
 };
 
 export default function AdminBooks() {
@@ -47,7 +47,25 @@ export default function AdminBooks() {
 
   const openAdd  = () => { setForm(EMPTY_BOOK); setModal({ open: true, mode: 'add' }); };
   const openEdit = (book) => {
-    setForm({ ...EMPTY_BOOK, ...book, category_id: book.category_id || '' });
+    // Extract category_id from populated category object or raw id
+    const catId = book.category_id || (typeof book.category === 'object' ? (book.category?.id || book.category?._id || '') : (book.category || ''));
+    setForm({
+      title:            book.title || '',
+      author:           book.author || '',
+      isbn:             book.isbn || '',
+      category_id:      catId,
+      publisher:        book.publisher || '',
+      edition:          book.edition || '',
+      language:         book.language || 'English',
+      total_copies:     book.total_copies ?? book.totalCopies ?? 1,
+      shelf_location:   book.shelf_location ?? book.shelfLocation ?? '',
+      description:      book.description || '',
+      cover_url:        book.cover_url ?? book.coverUrl ?? '',
+      condition:        book.condition || 'good',
+      publication_year: book.publication_year ?? book.publicationYear ?? '',
+      pages:            book.pages || '',
+      ebook_url:        book.ebook_url ?? book.ebookUrl ?? '',
+    });
     setModal({ open: true, mode: 'edit', book });
   };
   const closeModal = () => setModal({ open: false, mode: 'add', book: null });
@@ -56,11 +74,29 @@ export default function AdminBooks() {
     if (!form.title || !form.author) { toast.error('Title and author are required'); return; }
     setSaving(true);
     try {
+      // Transform form (snake_case) to API payload (camelCase)
+      const payload = {
+        title:           form.title,
+        author:          form.author,
+        isbn:            form.isbn || undefined,
+        category:        form.category_id || undefined,
+        publisher:       form.publisher || undefined,
+        edition:         form.edition || undefined,
+        language:        form.language,
+        totalCopies:     parseInt(form.total_copies) || 1,
+        shelfLocation:   form.shelf_location || undefined,
+        description:     form.description || undefined,
+        coverUrl:        form.cover_url || undefined,
+        condition:       form.condition,
+        publicationYear: form.publication_year || undefined,
+        pages:           form.pages ? parseInt(form.pages) : undefined,
+        ebookUrl:        form.ebook_url || undefined,
+      };
       if (modal.mode === 'add') {
-        await adminAPI.createBook(form);
+        await adminAPI.createBook(payload);
         toast.success('Book added successfully');
       } else {
-        await adminAPI.updateBook(modal.book.id, form);
+        await adminAPI.updateBook(modal.book.id, payload);
         toast.success('Book updated');
       }
       closeModal();
@@ -246,6 +282,10 @@ export default function AdminBooks() {
           <div className="sm:col-span-2">
             <label className="label">Cover Image URL</label>
             <input className="input" value={form.cover_url} onChange={e => setF('cover_url', e.target.value)} placeholder="https://..." />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="label">E-Book PDF URL</label>
+            <input className="input" value={form.ebook_url} onChange={e => setF('ebook_url', e.target.value)} placeholder="https://example.com/book.pdf" />
           </div>
           <div className="sm:col-span-2">
             <label className="label">Description</label>

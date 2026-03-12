@@ -58,6 +58,18 @@ const getDashboard = async (req, res) => {
       created_at: n.createdAt,
     }));
 
+    // Flatten reservations to the snake_case shape the frontend expects
+    const flatReservations = reservations.map(r => ({
+      id:                 r.id || String(r._id),
+      reservation_number: r.reservationNumber,
+      status:             r.status,
+      reservation_date:   r.reservationDate,
+      expiry_date:        r.expiryDate,
+      title:              r.book?.title || null,
+      author:             r.book?.author || null,
+      cover_url:          r.book?.coverUrl || null,
+    }));
+
     res.json({
       activeIssues: flatIssues,
       stats: {
@@ -66,7 +78,7 @@ const getDashboard = async (req, res) => {
         pending_fines:       pendingFinesAgg[0]?.total || 0,
         active_reservations: reservations.length,
       },
-      reservations,
+      reservations: flatReservations,
       notifications: flatNotifications,
     });
   } catch (err) {
@@ -87,7 +99,30 @@ const getBorrowHistory = async (req, res) => {
         .populate('book', 'title author bookId coverUrl'),
       Issue.countDocuments({ user: req.user.id }),
     ]);
-    res.json({ history, total, page: parseInt(page), totalPages: Math.ceil(total / limit) });
+
+    // Flatten to the snake_case shape the frontend expects
+    const now = new Date();
+    const flatHistory = history.map(i => {
+      const isOverdue = i.status !== 'returned' && now > new Date(i.dueDate);
+      const daysOverdue = isOverdue
+        ? Math.max(0, Math.ceil((now - new Date(i.dueDate)) / (1000 * 60 * 60 * 24)))
+        : 0;
+      return {
+        id:           i.id,
+        title:        i.book?.title || null,
+        author:       i.book?.author || null,
+        status:       i.status,
+        issue_date:   i.issueDate,
+        due_date:     i.dueDate,
+        return_date:  i.returnDate || null,
+        days_overdue: daysOverdue,
+        fine_amount:  i.fineAmount || 0,
+        fine_paid:    i.finePaid || false,
+        fine_waived:  i.fineWaived || false,
+      };
+    });
+
+    res.json({ history: flatHistory, total, page: parseInt(page), totalPages: Math.ceil(total / limit) });
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch history' });
   }
@@ -136,7 +171,18 @@ const getNotifications = async (req, res) => {
         .populate('relatedBook', 'title'),
       Notification.countDocuments({ user: req.user.id, isRead: false }),
     ]);
-    res.json({ notifications, unread_count: unread });
+
+    // Flatten to the snake_case shape the frontend expects
+    const flat = notifications.map(n => ({
+      id:         n.id,
+      title:      n.title,
+      message:    n.message,
+      type:       n.type,
+      is_read:    n.isRead,
+      created_at: n.createdAt,
+    }));
+
+    res.json({ notifications: flat, unread_count: unread });
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch notifications' });
   }

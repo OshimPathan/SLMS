@@ -374,7 +374,17 @@ const searchUsers = async (req, res) => {
       role: { $in: ['student', 'staff'] },
       $or: [{ name: re }, { email: re }, { studentId: re }, { staffId: re }],
     }).select('name email studentId staffId role').limit(10);
-    res.json({ users });
+
+    // Flatten to snake_case for the frontend
+    const flat = users.map(u => ({
+      id:         u.id,
+      name:       u.name,
+      email:      u.email,
+      role:       u.role,
+      student_id: u.studentId || null,
+      staff_id:   u.staffId   || null,
+    }));
+    res.json({ users: flat });
   } catch (err) {
     res.status(500).json({ error: 'Search failed' });
   }

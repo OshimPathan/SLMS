@@ -18,6 +18,7 @@ const log = (userId, action, entity, entityId, description) =>
 // Add snake_case aliases alongside camelCase so both frontend & API consumers work
 const flattenBook = (b) => {
   const obj = b.toJSON ? b.toJSON() : b;
+  const cat = obj.category;
   return {
     ...obj,
     book_id:          obj.bookId,
@@ -28,6 +29,115 @@ const flattenBook = (b) => {
     times_borrowed:   obj.timesBorrowed,
     has_ebook:        obj.hasEbook  || false,
     ebook_url:        obj.ebookUrl  || null,
+    qr_code:          obj.qrCode   || null,
+    publication_year: obj.publicationYear || null,
+    category_id:      typeof cat === 'object' && cat ? (cat.id || cat._id || null) : (cat || null),
+    category_name:    typeof cat === 'object' && cat ? (cat.name || null) : null,
+    category_color:   typeof cat === 'object' && cat ? (cat.color || null) : null,
+  };
+};
+
+// Flatten a Category document for the frontend
+const flattenCategory = (c) => {
+  const obj = c.toJSON ? c.toJSON() : c;
+  return {
+    ...obj,
+    book_count: obj.bookCount,
+    is_active:  obj.isActive,
+    created_at: obj.createdAt,
+  };
+};
+
+// Flatten a User document for the frontend
+const flattenUser = (u) => {
+  const obj = u.toJSON ? u.toJSON() : u;
+  return {
+    ...obj,
+    user_id:    obj.userId,
+    student_id: obj.studentId || null,
+    staff_id:   obj.staffId   || null,
+    is_active:  obj.isActive,
+    last_login: obj.lastLogin || null,
+    avatar_url: obj.avatarUrl || null,
+    created_at: obj.createdAt,
+  };
+};
+
+// Flatten a populated Issue doc for admin views
+const flattenIssueAdmin = (i) => {
+  const obj = i.toJSON ? i.toJSON() : i;
+  const now = new Date();
+  const isOverdue = obj.status !== 'returned' && now > new Date(obj.dueDate);
+  const daysOverdue = isOverdue
+    ? Math.max(0, Math.ceil((now - new Date(obj.dueDate)) / (1000 * 60 * 60 * 24)))
+    : 0;
+  return {
+    id:              obj.id || obj._id,
+    issue_number:    obj.issueNumber,
+    status:          obj.status,
+    book_title:      obj.book?.title || null,
+    book_code:       obj.book?.bookId || null,
+    borrower_name:   obj.user?.name || null,
+    student_id:      obj.user?.studentId || null,
+    borrower_email:  obj.user?.email || null,
+    borrower_role:   obj.user?.role || null,
+    issued_by_name:  obj.issuedBy?.name || null,
+    issue_date:      obj.issueDate,
+    due_date:        obj.dueDate,
+    return_date:     obj.returnDate || null,
+    renewal_count:   obj.renewalCount,
+    fine_amount:     obj.fineAmount,
+    is_overdue:      isOverdue,
+    days_overdue:    daysOverdue,
+  };
+};
+
+// Flatten a populated Fine doc for admin views
+const flattenFineAdmin = (f) => {
+  const obj = f.toJSON ? f.toJSON() : f;
+  return {
+    id:           obj.id || obj._id,
+    fine_number:  obj.fineNumber,
+    amount:       obj.amount,
+    status:       obj.status,
+    days_overdue: obj.daysOverdue,
+    reason:       obj.reason,
+    user_name:    obj.user?.name || null,
+    student_id:   obj.user?.studentId || null,
+    book_title:   obj.issue?.book?.title || null,
+    created_at:   obj.createdAt,
+    paid_at:      obj.paidAt || null,
+    waived_at:    obj.waivedAt || null,
+  };
+};
+
+// Flatten a populated Notification doc for admin views
+const flattenNotifAdmin = (n) => {
+  const obj = n.toJSON ? n.toJSON() : n;
+  return {
+    id:         obj.id || obj._id,
+    title:      obj.title,
+    message:    obj.message,
+    type:       obj.type,
+    is_read:    obj.isRead,
+    user_name:  obj.user?.name || null,
+    book_title: obj.relatedBook?.title || null,
+    created_at: obj.createdAt,
+  };
+};
+
+// Flatten an ActivityLog doc for admin views
+const flattenLog = (l) => {
+  const obj = l.toJSON ? l.toJSON() : l;
+  return {
+    id:          obj.id || obj._id,
+    action:      obj.action,
+    description: obj.description,
+    entity:      obj.entity,
+    entity_id:   obj.entityId,
+    user_name:   obj.user?.name || 'System',
+    user_role:   obj.user?.role || null,
+    created_at:  obj.createdAt,
   };
 };
 
@@ -155,11 +265,23 @@ const getBook = async (req, res) => {
 
 const createBook = async (req, res) => {
   try {
-    const {
-      title, author, isbn, category, publisher, edition, language = 'English',
-      totalCopies = 1, shelfLocation, description, coverUrl, condition = 'good',
-      publicationYear, pages, tags, ebookUrl,
-    } = req.body;
+    const b = req.body;
+    const title           = b.title;
+    const author          = b.author;
+    const isbn            = b.isbn;
+    const category        = b.category || b.category_id || undefined;
+    const publisher       = b.publisher;
+    const edition         = b.edition;
+    const language        = b.language || 'English';
+    const totalCopies     = parseInt(b.totalCopies ?? b.total_copies) || 1;
+    const shelfLocation   = b.shelfLocation || b.shelf_location;
+    const description     = b.description;
+    const coverUrl        = b.coverUrl || b.cover_url;
+    const condition       = b.condition || 'good';
+    const publicationYear = b.publicationYear || b.publication_year;
+    const pages           = b.pages ? parseInt(b.pages) : undefined;
+    const tags            = b.tags || [];
+    const ebookUrl        = b.ebookUrl || b.ebook_url;
     if (!title || !author) return res.status(400).json({ error: 'Title and author are required' });
 
     const qrData = JSON.stringify({ title, author, isbn: isbn || '' });
@@ -205,21 +327,39 @@ const updateBook = async (req, res) => {
     const book = await Book.findById(req.params.id);
     if (!book) return res.status(404).json({ error: 'Book not found' });
 
-    const {
-      title, author, isbn, category, publisher, edition, language,
-      totalCopies, shelfLocation, description, coverUrl, condition,
-      publicationYear, pages, tags, isActive, ebookUrl,
-    } = req.body;
+    const b = req.body;
+    const title           = b.title;
+    const author          = b.author;
+    const isbn            = b.isbn;
+    // Accept category as id string, or category_id, or extract id from populated object
+    let category          = b.category || b.category_id;
+    if (typeof category === 'object' && category) category = category.id || category._id || undefined;
+    const publisher       = b.publisher;
+    const edition         = b.edition;
+    const language        = b.language;
+    const totalCopies     = b.totalCopies ?? b.total_copies;
+    const shelfLocation   = b.shelfLocation ?? b.shelf_location;
+    const description     = b.description;
+    const coverUrl        = b.coverUrl ?? b.cover_url;
+    const condition       = b.condition;
+    const publicationYear = b.publicationYear ?? b.publication_year;
+    const pages           = b.pages !== undefined && b.pages !== '' ? parseInt(b.pages) : undefined;
+    const tags            = b.tags;
+    const isActive        = b.isActive ?? b.is_active;
+    const ebookUrl        = b.ebookUrl ?? b.ebook_url;
 
     // Adjust availableCopies proportionally if totalCopies changes
-    if (totalCopies !== undefined) {
-      const diff = totalCopies - book.totalCopies;
-      book.availableCopies = Math.max(0, book.availableCopies + diff);
-      book.totalCopies = totalCopies;
+    if (totalCopies !== undefined && totalCopies !== null && totalCopies !== '') {
+      const tc = parseInt(totalCopies);
+      if (!isNaN(tc)) {
+        const diff = tc - book.totalCopies;
+        book.availableCopies = Math.max(0, book.availableCopies + diff);
+        book.totalCopies = tc;
+      }
     }
 
     if (ebookUrl !== undefined) {
-      book.ebookUrl = ebookUrl;
+      book.ebookUrl = ebookUrl || undefined;
       book.hasEbook = !!ebookUrl;
     }
     const fields = { title, author, isbn, category, publisher, edition, language,
@@ -259,7 +399,7 @@ const deleteBook = async (req, res) => {
 const getCategories = async (req, res) => {
   try {
     const categories = await Category.find().sort('name');
-    res.json({ categories });
+    res.json({ categories: categories.map(flattenCategory) });
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch categories' });
   }
@@ -330,7 +470,7 @@ const getUsers = async (req, res) => {
       User.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(parseInt(limit)),
       User.countDocuments(filter),
     ]);
-    res.json({ users, total, page: parseInt(page), totalPages: Math.ceil(total / limit) });
+    res.json({ users: users.map(flattenUser), total, page: parseInt(page), totalPages: Math.ceil(total / limit) });
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch users' });
   }
@@ -338,7 +478,15 @@ const getUsers = async (req, res) => {
 
 const createUser = async (req, res) => {
   try {
-    const { name, email, password, role, studentId, staffId, department, phone } = req.body;
+    const b = req.body;
+    const name      = b.name;
+    const email     = b.email;
+    const password  = b.password;
+    const role      = b.role || 'student';
+    const studentId = b.studentId || b.student_id;
+    const staffId   = b.staffId   || b.staff_id;
+    const department = b.department;
+    const phone     = b.phone;
     if (!name || !email || !password) {
       return res.status(400).json({ error: 'Name, email and password are required' });
     }
@@ -366,7 +514,15 @@ const createUser = async (req, res) => {
 
 const updateUser = async (req, res) => {
   try {
-    const { name, email, role, department, phone, isActive, studentId, staffId } = req.body;
+    const b = req.body;
+    const name       = b.name;
+    const email      = b.email;
+    const role       = b.role;
+    const department = b.department;
+    const phone      = b.phone;
+    const isActive   = b.isActive   ?? b.is_active;
+    const studentId  = b.studentId  ?? b.student_id;
+    const staffId    = b.staffId    ?? b.staff_id;
     const fields = {};
     if (name       !== undefined) fields.name       = name;
     if (email      !== undefined) fields.email      = email.toLowerCase();
@@ -468,11 +624,14 @@ const getReports = async (req, res) => {
     ]);
 
     res.json({
-      issuesByDay,
-      topBorrowers,
-      topBooks,
-      overdueStats: overdueAgg[0] || { total_overdue: 0, total_fines: 0 },
-      fineCollection,
+      issuesByDay: issuesByDay.map(d => ({ date: d._id, count: d.count })),
+      topBorrowers: topBorrowers.map(b => ({ name: b.name, student_id: b.studentId, role: b.role, borrow_count: b.borrow_count })),
+      topBooks: topBooks.map(b => ({ title: b.title, author: b.author, borrow_count: b.timesBorrowed })),
+      overdueStats: {
+        total_overdue:       (overdueAgg[0]?.total_overdue || 0),
+        total_fines_pending: (overdueAgg[0]?.total_fines   || 0),
+      },
+      fineCollection: fineCollection.map(d => ({ date: d._id, amount: d.amount })),
       dateRange: { from: dateFrom, to: dateTo },
     });
   } catch (err) {
@@ -518,7 +677,7 @@ const getAllNotifications = async (req, res) => {
       .limit(parseInt(limit))
       .populate('user', 'name')
       .populate('relatedBook', 'title');
-    res.json({ notifications });
+    res.json({ notifications: notifications.map(flattenNotifAdmin) });
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch notifications' });
   }
@@ -558,7 +717,7 @@ const getAllIssues = async (req, res) => {
       );
     }
 
-    res.json({ issues: result, total, page: parseInt(page), totalPages: Math.ceil(total / limit) });
+    res.json({ issues: result.map(flattenIssueAdmin), total, page: parseInt(page), totalPages: Math.ceil(total / limit) });
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch issues' });
   }
@@ -575,7 +734,7 @@ const getAllFines = async (req, res) => {
       .populate('user', 'name studentId')
       .populate({ path: 'issue', populate: { path: 'book', select: 'title' } });
 
-    res.json({ fines });
+    res.json({ fines: fines.map(flattenFineAdmin) });
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch fines' });
   }
@@ -614,7 +773,7 @@ const getActivityLogs = async (req, res) => {
         .populate('user', 'name role'),
       ActivityLog.countDocuments(),
     ]);
-    res.json({ logs, total, page: parseInt(page), totalPages: Math.ceil(total / limit) });
+    res.json({ logs: logs.map(flattenLog), total, page: parseInt(page), totalPages: Math.ceil(total / limit) });
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch activity logs' });
   }

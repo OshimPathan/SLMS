@@ -10,6 +10,21 @@ const generateToken = (user) =>
     { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
   );
 
+// Flatten user for frontend (snake_case aliases)
+const flattenUser = (u) => {
+  const obj = u.toJSON ? u.toJSON() : u;
+  return {
+    ...obj,
+    user_id:    obj.userId,
+    student_id: obj.studentId || null,
+    staff_id:   obj.staffId   || null,
+    is_active:  obj.isActive,
+    last_login: obj.lastLogin || null,
+    avatar_url: obj.avatarUrl || null,
+    created_at: obj.createdAt,
+  };
+};
+
 // POST /api/auth/register
 const register = async (req, res) => {
   try {
@@ -39,7 +54,7 @@ const register = async (req, res) => {
     });
 
     const token = generateToken(user);
-    res.status(201).json({ message: 'Registration successful', token, user });
+    res.status(201).json({ message: 'Registration successful', token, user: flattenUser(user) });
   } catch (err) {
     console.error('Register error:', err);
     if (err.code === 11000) {
@@ -83,7 +98,7 @@ const login = async (req, res) => {
 
     const token = generateToken(user);
     // return safe user (passwordHash excluded via toJSON transform)
-    res.json({ message: 'Login successful', token, user });
+    res.json({ message: 'Login successful', token, user: flattenUser(user) });
   } catch (err) {
     console.error('Login error:', err);
     res.status(500).json({ error: 'Login failed' });
@@ -95,7 +110,7 @@ const getMe = async (req, res) => {
   try {
     const user = await User.findById(req.user.id);
     if (!user) return res.status(404).json({ error: 'User not found' });
-    res.json({ user });
+    res.json({ user: flattenUser(user) });
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch user' });
   }
@@ -104,13 +119,14 @@ const getMe = async (req, res) => {
 // PUT /api/auth/profile
 const updateProfile = async (req, res) => {
   try {
-    const { name, phone, department, address, avatarUrl } = req.body;
+    const { name, phone, department, address, avatarUrl, avatar_url } = req.body;
     const fields = {};
     if (name !== undefined)       fields.name       = name;
     if (phone !== undefined)      fields.phone      = phone;
     if (department !== undefined) fields.department = department;
     if (address !== undefined)    fields.address    = address;
-    if (avatarUrl !== undefined)  fields.avatarUrl  = avatarUrl;
+    const av = avatarUrl ?? avatar_url;
+    if (av !== undefined)         fields.avatarUrl  = av;
 
     const user = await User.findByIdAndUpdate(
       req.user.id,
@@ -118,7 +134,7 @@ const updateProfile = async (req, res) => {
       { new: true, runValidators: true }
     );
     if (!user) return res.status(404).json({ error: 'User not found' });
-    res.json({ message: 'Profile updated', user });
+    res.json({ message: 'Profile updated', user: flattenUser(user) });
   } catch (err) {
     res.status(500).json({ error: 'Failed to update profile' });
   }
