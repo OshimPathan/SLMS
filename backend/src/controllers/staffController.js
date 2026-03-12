@@ -11,6 +11,35 @@ const LibrarySetting = require('../models/LibrarySetting');
 const log = (userId, action, entity, entityId, description) =>
   ActivityLog.log({ user: userId, action, entity, entityId: String(entityId || ''), description });
 
+// Flatten a populated Issue doc to the snake_case shape the frontend expects
+const flattenIssue = (i) => {
+  const now = new Date();
+  const isOverdue = i.status !== 'returned' && now > new Date(i.dueDate);
+  const daysOverdue = isOverdue
+    ? Math.max(0, Math.ceil((now - new Date(i.dueDate)) / (1000 * 60 * 60 * 24)))
+    : 0;
+  return {
+    id:             i.id || String(i._id),
+    issue_number:   i.issueNumber,
+    status:         i.status,
+    due_date:       i.dueDate,
+    issued_at:      i.issueDate,
+    return_date:    i.returnDate || null,
+    is_overdue:     isOverdue,
+    days_overdue:   daysOverdue,
+    renewal_count:  i.renewalCount,
+    fine_amount:    i.fineAmount,
+    book_id:        i.book?._id || i.book,
+    book_title:     i.book?.title,
+    book_code:      i.book?.bookId,
+    shelf_location: i.book?.shelfLocation,
+    borrower_id:    i.user?._id || i.user,
+    borrower_name:  i.user?.name,
+    student_id:     i.user?.studentId || null,
+    borrower_email: i.user?.email,
+  };
+};
+
 // ============================================================
 // ISSUE A BOOK
 // ============================================================
@@ -91,12 +120,14 @@ const issueBook = async (req, res) => {
     await log(req.user.id, 'BOOK_ISSUED', 'Issue', issue.issueNumber,
       `Issued "${book.title}" to ${borrower.name} (${issue.issueNumber})`);
 
+    await issue.populate([
+      { path: 'book', select: 'title author bookId shelfLocation' },
+      { path: 'user', select: 'name email studentId' },
+    ]);
+
     res.status(201).json({
       message: 'Book issued successfully',
-      issue: await issue.populate([
-        { path: 'book', select: 'title author bookId' },
-        { path: 'user', select: 'name studentId' },
-      ]),
+      issue:   flattenIssue(issue),
     });
   } catch (err) {
     console.error('Issue book error:', err);
@@ -267,7 +298,7 @@ const getActiveIssues = async (req, res) => {
       );
     }
 
-    res.json({ issues });
+    res.json({ issues: issues.map(flattenIssue) });
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch issues' });
   }

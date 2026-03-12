@@ -26,8 +26,40 @@ const getDashboard = async (req, res) => {
       Notification.find({ user: userId }).sort({ createdAt: -1 }).limit(5),
     ]);
 
+    // Flatten issues to the snake_case shape the frontend expects
+    const now = new Date();
+    const flatIssues = activeIssues.map(i => {
+      const isOverdue = now > new Date(i.dueDate);
+      const daysOverdue = isOverdue
+        ? Math.max(0, Math.ceil((now - new Date(i.dueDate)) / (1000 * 60 * 60 * 24)))
+        : 0;
+      return {
+        id:             i.id,
+        issue_number:   i.issueNumber,
+        status:         i.status,
+        title:          i.book?.title,
+        author:         i.book?.author,
+        book_code:      i.book?.bookId,
+        cover_url:      i.book?.coverUrl || null,
+        shelf_location: i.book?.shelfLocation || null,
+        due_date:       i.dueDate,
+        is_overdue:     isOverdue,
+        days_overdue:   daysOverdue,
+      };
+    });
+
+    // Flatten notifications to the snake_case shape the frontend expects
+    const flatNotifications = notifications.map(n => ({
+      id:         n.id,
+      title:      n.title,
+      message:    n.message,
+      type:       n.type,
+      is_read:    n.isRead,
+      created_at: n.createdAt,
+    }));
+
     res.json({
-      activeIssues,
+      activeIssues: flatIssues,
       stats: {
         currently_borrowed:  activeIssues.length,
         total_borrowed:      totalBorrowed,
@@ -35,7 +67,7 @@ const getDashboard = async (req, res) => {
         active_reservations: reservations.length,
       },
       reservations,
-      notifications,
+      notifications: flatNotifications,
     });
   } catch (err) {
     console.error('Student dashboard error:', err);

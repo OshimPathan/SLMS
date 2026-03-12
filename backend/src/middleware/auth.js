@@ -1,5 +1,5 @@
-const jwt = require('jsonwebtoken');
-const { query } = require('../db');
+const jwt  = require('jsonwebtoken');
+const User = require('../models/User');
 
 const authenticate = async (req, res, next) => {
   try {
@@ -7,17 +7,24 @@ const authenticate = async (req, res, next) => {
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return res.status(401).json({ error: 'No token provided' });
     }
-    const token = authHeader.split(' ')[1];
+    const token   = authHeader.split(' ')[1];
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    const result = await query(
-      'SELECT id, name, email, role, is_active, student_id, staff_id FROM users WHERE id = $1',
-      [decoded.id]
-    );
-    if (!result.rows.length || !result.rows[0].is_active) {
+    const user = await User.findById(decoded.id).lean();
+    if (!user || !user.isActive) {
       return res.status(401).json({ error: 'User not found or inactive' });
     }
-    req.user = result.rows[0];
+
+    // Attach a normalised user object so controllers can use req.user.id
+    req.user = {
+      id:        user._id.toString(),
+      name:      user.name,
+      email:     user.email,
+      role:      user.role,
+      userId:    user.userId,
+      studentId: user.studentId,
+      staffId:   user.staffId,
+    };
     next();
   } catch (err) {
     if (err.name === 'TokenExpiredError') {

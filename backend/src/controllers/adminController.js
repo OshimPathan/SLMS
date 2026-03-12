@@ -6,13 +6,28 @@ const Category     = require('../models/Category');
 const User         = require('../models/User');
 const Issue        = require('../models/Issue');
 const Fine         = require('../models/Fine');
-const Notification = require('../models/Notification');
-const ActivityLog  = require('../models/ActivityLog');
+const Notification  = require('../models/Notification');
+const ActivityLog   = require('../models/ActivityLog');
 const LibrarySetting = require('../models/LibrarySetting');
+const Reservation   = require('../models/Reservation');
 
 // ─── Helper ──────────────────────────────────────────────────────────────────
 const log = (userId, action, entity, entityId, description) =>
   ActivityLog.log({ user: userId, action, entity, entityId: String(entityId || ''), description });
+
+// Add snake_case aliases alongside camelCase so both frontend & API consumers work
+const flattenBook = (b) => {
+  const obj = b.toJSON ? b.toJSON() : b;
+  return {
+    ...obj,
+    book_id:          obj.bookId,
+    available_copies: obj.availableCopies,
+    total_copies:     obj.totalCopies,
+    shelf_location:   obj.shelfLocation,
+    cover_url:        obj.coverUrl    || null,
+    times_borrowed:   obj.timesBorrowed,
+  };
+};
 
 // ============================================================
 // DASHBOARD STATS
@@ -20,43 +35,74 @@ const log = (userId, action, entity, entityId, description) =>
 const getDashboardStats = async (req, res) => {
   try {
     const [
-      totalBooks, totalUsers, activeIssues, overdueIssues,
-      pendingFines, recentActivity, topBooks, categoryDistribution
+      totalBooks, activeIssues, overdueIssues,
+      pendingFinesAgg, recentActivity, topBooks, categoryDistribution,
+      totalStudents, totalStaff, pendingReservations,
+      copiesAgg,
     ] = await Promise.all([
       Book.countDocuments({ isActive: true }),
-      User.countDocuments({ isActive: true }),
       Issue.countDocuments({ status: 'issued' }),
       Issue.countDocuments({ status: 'overdue' }),
       Fine.aggregate([{ $match: { status: 'pending' } }, { $group: { _id: null, total: { $sum: '$amount' } } }]),
       ActivityLog.find().sort({ createdAt: -1 }).limit(10).populate('user', 'name role'),
       Book.find({ isActive: true }).sort({ timesBorrowed: -1 }).limit(5).populate('category', 'name'),
       Category.find({ isActive: true }).select('name color bookCount').sort({ bookCount: -1 }).limit(8),
+      User.countDocuments({ isActive: true, role: 'student' }),
+      User.countDocuments({ isActive: true, role: { $in: ['staff','admin'] } }),
+      Reservation.countDocuments({ status: 'pending' }),
+      Book.aggregate([
+        { $match: { isActive: true } },
+        { $group: { _id: null, total: { $sum: '$totalCopies' }, avail: { $sum: '$availableCopies' } } },
+      ]),
     ]);
 
     // Monthly issues for chart (last 6 months)
     const sixMonthsAgo = new Date();
     sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
-    const monthlyActivity = await Issue.aggregate([
+    const monthlyRaw = await Issue.aggregate([
       { $match: { issueDate: { $gte: sixMonthsAgo } } },
-      { $group: {
-        _id: { $dateToString: { format: '%Y-%m', date: '$issueDate' } },
-        count: { $sum: 1 },
-      }},
+      { $group: { _id: { $dateToString: { format: '%Y-%m', date: '$issueDate' } }, count: { $sum: 1 } } },
       { $sort: { _id: 1 } },
     ]);
 
     res.json({
       stats: {
-        total_books:    totalBooks,
-        total_users:    totalUsers,
-        active_issues:  activeIssues,
-        overdue_issues: overdueIssues,
-        pending_fines:  pendingFines[0]?.total || 0,
+        total_books:          totalBooks,
+        books_issued:         activeIssues,
+        overdue_books:        overdueIssues,
+        pending_fines:        pendingFinesAgg[0]?.total || 0,
+        total_students:       totalStudents,
+        total_staff:          totalStaff,
+        pending_reservations: pendingReservations,
+        total_copies:         copiesAgg[0]?.total || 0,
+        available_copies:     copiesAgg[0]?.avail  || 0,
       },
-      recentActivity,
-      topBooks,
-      monthlyActivity,
-      categoryDistribution,
+      // Flatten logs so frontend can access log.user_name / log.created_at
+      recentActivity: recentActivity.map(l => ({
+        id:          l.id,
+        action:      l.action,
+        description: l.description,
+        user_name:   l.user?.name || 'System',
+        created_at:  l.createdAt,
+      })),
+      // Flatten books so frontend can access book.times_borrowed
+      topBooks: topBooks.map(b => ({
+        id:            b.id,
+        title:         b.title,
+        author:        b.author,
+        bookId:        b.bookId,
+        times_borrowed: b.timesBorrowed,
+        category:      b.category,
+      })),
+      // Chart keys expected by Recharts <Area dataKey="issues_count"> / <XAxis dataKey="month">
+      monthlyActivity: monthlyRaw.map(m => ({ month: m._id, issues_count: m.count })),
+      // Pie chart dataKey="book_count"
+      categoryDistribution: categoryDistribution.map(c => ({
+        id:         c.id,
+        name:       c.name,
+        color:      c.color,
+        book_count: c.bookCount,
+      })),
     });
   } catch (err) {
     console.error('Dashboard stats error:', err);
@@ -86,7 +132,7 @@ const getBooks = async (req, res) => {
       Book.countDocuments(filter),
     ]);
 
-    res.json({ books, total, page: parseInt(page), totalPages: Math.ceil(total / limit) });
+    res.json({ books: books.map(flattenBook), total, page: parseInt(page), totalPages: Math.ceil(total / limit) });
   } catch (err) {
     console.error('Get books error:', err);
     res.status(500).json({ error: 'Failed to fetch books' });
@@ -99,7 +145,7 @@ const getBook = async (req, res) => {
       .populate('category', 'name color')
       .populate('addedBy', 'name');
     if (!book) return res.status(404).json({ error: 'Book not found' });
-    res.json({ book });
+    res.json({ book: flattenBook(book) });
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch book' });
   }

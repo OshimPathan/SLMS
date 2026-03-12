@@ -43,6 +43,13 @@ const STUDENT_NAV = [
   { to: '/student/notifications', icon: Bell,            label: 'Notifications' },
 ];
 
+// Role-specific accent palette
+const ROLE_ACCENT = {
+  admin:   { active: 'bg-cyan-600/15 text-cyan-300 border-cyan-500/30',   icon: 'text-cyan-400',   bar: 'bg-cyan-400',   avatar: 'from-cyan-500 to-blue-600',   badge: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30' },
+  staff:   { active: 'bg-blue-600/15 text-blue-300 border-blue-500/30',   icon: 'text-blue-400',   bar: 'bg-blue-400',   avatar: 'from-blue-500 to-cyan-500',   badge: 'bg-blue-500/15 text-blue-400 border-blue-500/30' },
+  student: { active: 'bg-purple-600/15 text-purple-300 border-purple-500/30', icon: 'text-purple-400', bar: 'bg-purple-400', avatar: 'from-purple-500 to-violet-600', badge: 'bg-purple-500/15 text-purple-400 border-purple-500/30' },
+};
+
 export default function DashboardLayout({ role }) {
   const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -51,7 +58,7 @@ export default function DashboardLayout({ role }) {
   const location = useLocation();
 
   const navItems = role === 'admin' ? ADMIN_NAV : role === 'staff' ? STAFF_NAV : STUDENT_NAV;
-  const roleColor = role === 'admin' ? 'cyan' : role === 'staff' ? 'blue' : 'purple';
+  const accent   = ROLE_ACCENT[role] || ROLE_ACCENT.staff;
 
   useEffect(() => {
     setMobileOpen(false);
@@ -65,12 +72,6 @@ export default function DashboardLayout({ role }) {
     }
   }, [user, location.pathname]);
 
-  const roleBadgeClass = {
-    admin:   'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30',
-    staff:   'bg-blue-500/15 text-blue-400 border border-blue-500/30',
-    student: 'bg-purple-500/15 text-purple-400 border border-purple-500/30',
-  }[role] || 'badge-gray';
-
   return (
     <div className="flex h-screen bg-slate-950 overflow-hidden">
       {/* Mobile overlay */}
@@ -78,107 +79,163 @@ export default function DashboardLayout({ role }) {
         {mobileOpen && (
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 z-30 lg:hidden"
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm z-30 lg:hidden"
             onClick={() => setMobileOpen(false)}
           />
         )}
       </AnimatePresence>
 
-      {/* Sidebar */}
+      {/* ── Sidebar ──────────────────────────────────────────── */}
       <motion.aside
         animate={{ width: sidebarOpen ? 260 : 72 }}
         transition={{ duration: 0.25, ease: 'easeInOut' }}
-        className={`fixed lg:relative z-40 h-full bg-slate-900 border-r border-slate-800 flex flex-col
-          ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'} transition-transform lg:transition-none`}
+        className={`fixed lg:relative z-40 h-full flex flex-col overflow-hidden
+          bg-slate-900 border-r border-slate-800/80
+          ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
+          transition-transform lg:transition-none`}
         style={{ minWidth: sidebarOpen ? 260 : 72 }}
       >
-        {/* Logo */}
-        <div className="flex items-center gap-3 p-4 border-b border-slate-800 min-h-[64px]">
-          <SmartLibLogo size={36} />
+        {/* Subtle sidebar top accent */}
+        <div className={`absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent ${role === 'admin' ? 'via-cyan-500/50' : role === 'staff' ? 'via-blue-500/50' : 'via-purple-500/50'} to-transparent`} />
+
+        {/* Logo area */}
+        <div className="flex items-center gap-3 px-4 py-4 border-b border-slate-800/70 min-h-[64px] flex-shrink-0">
+          <div className="flex-shrink-0">
+            <SmartLibLogo size={34} />
+          </div>
           <AnimatePresence>
             {sidebarOpen && (
-              <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }}>
-                <span className="font-bold text-white text-lg tracking-tight">SmartLib</span>
-                <div className="text-[10px] text-slate-500 uppercase tracking-widest font-medium mt-0.5">Library System</div>
+              <motion.div
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -8 }}
+                transition={{ duration: 0.15 }}
+                className="min-w-0"
+              >
+                <div className="font-bold text-white text-[15px] tracking-tight leading-none">SmartLib</div>
+                <div className="text-[10px] text-slate-500 uppercase tracking-widest mt-1">Library System</div>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
 
-        {/* Nav */}
-        <nav className="flex-1 overflow-y-auto py-4 px-2 space-y-1">
+        {/* Nav items */}
+        <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
           {navItems.map(({ to, icon: Icon, label }) => (
             <NavLink
-              key={to} to={to}
+              key={to}
+              to={to}
+              title={!sidebarOpen ? label : undefined}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group relative
+                `flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-150 group relative
                 ${isActive
-                  ? 'bg-blue-600/20 text-blue-400 border border-blue-500/30'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800/60'}`
+                  ? `${accent.active} border`
+                  : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 border border-transparent'}`
               }
             >
               {({ isActive }) => (
                 <>
-                  <Icon size={18} className={`flex-shrink-0 ${isActive ? 'text-blue-400' : ''}`} />
+                  {/* Active left indicator */}
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeNavBar"
+                      className={`absolute left-0 top-2 bottom-2 w-[3px] ${accent.bar} rounded-full`}
+                    />
+                  )}
+                  <Icon
+                    size={17}
+                    className={`flex-shrink-0 transition-colors ${isActive ? accent.icon : 'group-hover:text-slate-200'}`}
+                  />
                   <AnimatePresence>
                     {sidebarOpen && (
-                      <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                        className="text-sm font-medium whitespace-nowrap">
+                      <motion.span
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.1 }}
+                        className="text-sm font-medium whitespace-nowrap flex items-center gap-2 flex-1"
+                      >
                         {label}
                         {label === 'Notifications' && unreadCount > 0 && (
-                          <span className="ml-auto inline-flex items-center justify-center w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold ml-2">
+                          <span className="ml-auto inline-flex items-center justify-center h-4 min-w-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold">
                             {unreadCount > 9 ? '9+' : unreadCount}
                           </span>
                         )}
                       </motion.span>
                     )}
                   </AnimatePresence>
-                  {isActive && <motion.div layoutId="activeNav" className="absolute left-0 top-1 bottom-1 w-0.5 bg-blue-400 rounded-full" />}
                 </>
               )}
             </NavLink>
           ))}
         </nav>
 
-        {/* Bottom: profile + toggle */}
-        <div className="border-t border-slate-800 p-3 space-y-2">
-          <NavLink to={`/${role}/profile`}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-800/60 text-slate-400 hover:text-white transition-all">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+        {/* Bottom: user + logout + collapse */}
+        <div className="border-t border-slate-800/70 p-3 space-y-1 flex-shrink-0">
+          {/* User profile link */}
+          <NavLink
+            to={`/${role}/profile`}
+            title={!sidebarOpen ? user?.name : undefined}
+            className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-800/50 text-slate-400 hover:text-white transition-all group border border-transparent hover:border-slate-700/40"
+          >
+            <div className={`w-7 h-7 rounded-full bg-gradient-to-br ${accent.avatar} flex items-center justify-center text-white text-xs font-bold flex-shrink-0 ring-2 ring-slate-700 group-hover:ring-slate-600 transition-all`}>
               {user?.name?.[0]?.toUpperCase() || 'U'}
             </div>
             <AnimatePresence>
               {sidebarOpen && (
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="min-w-0">
-                  <div className="text-sm font-medium text-white truncate">{user?.name}</div>
-                  <div className={`text-[10px] px-1.5 py-0.5 rounded mt-0.5 inline-block font-semibold uppercase tracking-wide ${roleBadgeClass}`}>
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="min-w-0 flex-1"
+                >
+                  <div className="text-sm font-medium text-white truncate leading-tight">{user?.name}</div>
+                  <div className={`text-[10px] px-1.5 py-0.5 rounded-md mt-0.5 inline-block font-semibold uppercase tracking-wide border ${accent.badge}`}>
                     {user?.role}
                   </div>
                 </motion.div>
               )}
             </AnimatePresence>
           </NavLink>
+
+          {/* Logout */}
           <button
             onClick={logout}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-rose-500/10 text-slate-400 hover:text-rose-400 transition-all w-full">
-            <LogOut size={18} className="flex-shrink-0" />
+            title={!sidebarOpen ? 'Logout' : undefined}
+            className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-rose-500/10 text-slate-500 hover:text-rose-400 transition-all w-full border border-transparent hover:border-rose-500/20"
+          >
+            <LogOut size={17} className="flex-shrink-0" />
             <AnimatePresence>
               {sidebarOpen && (
-                <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-sm">
+                <motion.span
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="text-sm"
+                >
                   Logout
                 </motion.span>
               )}
             </AnimatePresence>
           </button>
+
+          {/* Collapse toggle */}
           <button
             onClick={() => setSidebarOpen(v => !v)}
-            className="hidden lg:flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-800/60 text-slate-500 hover:text-white transition-all w-full">
-            <motion.div animate={{ rotate: sidebarOpen ? 0 : 180 }}>
-              <ChevronRight size={16} />
+            title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+            className="hidden lg:flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-800/50 text-slate-600 hover:text-slate-300 transition-all w-full"
+          >
+            <motion.div animate={{ rotate: sidebarOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
+              <ChevronRight size={15} />
             </motion.div>
             <AnimatePresence>
               {sidebarOpen && (
-                <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-xs">
+                <motion.span
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="text-xs text-slate-600"
+                >
                   Collapse
                 </motion.span>
               )}
@@ -187,26 +244,40 @@ export default function DashboardLayout({ role }) {
         </div>
       </motion.aside>
 
-      {/* Main area */}
+      {/* ── Main area ────────────────────────────────────────── */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Top bar */}
-        <header className="h-16 border-b border-slate-800 bg-slate-900/50 backdrop-blur-sm flex items-center justify-between px-4 lg:px-6 flex-shrink-0">
-          <button onClick={() => setMobileOpen(true)} className="lg:hidden btn-ghost p-2">
+        <header className="h-14 border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-sm flex items-center justify-between px-4 lg:px-6 flex-shrink-0 gap-4">
+          {/* Mobile menu button */}
+          <button onClick={() => setMobileOpen(true)} className="lg:hidden btn-ghost p-2 -ml-2">
             <Menu size={20} />
           </button>
-          <div className="flex items-center gap-2 ml-auto">
-            <span className={`badge text-[11px] uppercase font-bold ${roleBadgeClass}`}>{role}</span>
-            <span className="text-sm text-slate-400 hidden sm:block">{user?.name}</span>
+
+          {/* Breadcrumb / route title */}
+          <div className="hidden lg:flex items-center gap-2 text-sm text-slate-500 min-w-0 flex-1">
+            <span className="text-slate-600 capitalize">{role}</span>
+            <span className="text-slate-700">/</span>
+            <span className="text-slate-300 font-medium capitalize truncate">
+              {location.pathname.split('/').filter(Boolean).slice(1).join(' / ') || 'dashboard'}
+            </span>
+          </div>
+
+          {/* Right side */}
+          <div className="flex items-center gap-3 ml-auto">
+            <span className={`badge text-[10px] uppercase font-bold border ${accent.badge}`}>{role}</span>
+            <div className={`w-7 h-7 rounded-full bg-gradient-to-br ${accent.avatar} flex items-center justify-center text-white text-xs font-bold ring-2 ring-slate-800`}>
+              {user?.name?.[0]?.toUpperCase() || 'U'}
+            </div>
           </div>
         </header>
 
         {/* Page content */}
-        <main className="flex-1 overflow-y-auto p-4 lg:p-6">
+        <main className="flex-1 overflow-y-auto p-4 lg:p-6 bg-slate-950">
           <motion.div
             key={location.pathname}
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.18 }}
           >
             <Outlet />
           </motion.div>

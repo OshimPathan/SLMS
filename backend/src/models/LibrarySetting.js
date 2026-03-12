@@ -44,8 +44,8 @@ const librarySettingSchema = new mongoose.Schema(
 
     settingValue: {
       type: String,
-      required: [true, 'Setting value is required'],
       trim: true,
+      default: '',
     },
 
     description: {

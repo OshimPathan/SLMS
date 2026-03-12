@@ -55,20 +55,16 @@ async function seed() {
 
   // ─── Staff Users ─────────────────────────────────────────────────────────
   const staffHash = await bcrypt.hash('staff123', 12);
-  await User.insertMany([
-    { name: 'Sarah Johnson', email: 'sarah@smartlib.edu',   passwordHash: staffHash, role: 'staff', staffId: 'STF-001', department: 'Library Services' },
-    { name: 'Michael Chen',  email: 'michael@smartlib.edu', passwordHash: staffHash, role: 'staff', staffId: 'STF-002', department: 'Cataloging' },
-  ]);
+  await User.create({ name: 'Sarah Johnson', email: 'sarah@smartlib.edu',   passwordHash: staffHash, role: 'staff', staffId: 'STF-001', department: 'Library Services' });
+  await User.create({ name: 'Michael Chen',  email: 'michael@smartlib.edu', passwordHash: staffHash, role: 'staff', staffId: 'STF-002', department: 'Cataloging' });
 
   // ─── Student Users ────────────────────────────────────────────────────────
   const studHash = await bcrypt.hash('student123', 12);
-  await User.insertMany([
-    { name: 'Alice Brown',    email: 'alice@student.edu',   passwordHash: studHash, role: 'student', studentId: 'STU-2024-001', department: 'Computer Science' },
-    { name: 'Bob Wilson',     email: 'bob@student.edu',     passwordHash: studHash, role: 'student', studentId: 'STU-2024-002', department: 'Mathematics' },
-    { name: 'Carol Davis',    email: 'carol@student.edu',   passwordHash: studHash, role: 'student', studentId: 'STU-2024-003', department: 'Literature' },
-    { name: 'David Martinez', email: 'david@student.edu',   passwordHash: studHash, role: 'student', studentId: 'STU-2024-004', department: 'Physics' },
-    { name: 'Emma Thompson',  email: 'emma@student.edu',    passwordHash: studHash, role: 'student', studentId: 'STU-2024-005', department: 'Data Science' },
-  ]);
+  await User.create({ name: 'Alice Brown',    email: 'alice@student.edu',   passwordHash: studHash, role: 'student', studentId: 'STU-2024-001', department: 'Computer Science' });
+  await User.create({ name: 'Bob Wilson',     email: 'bob@student.edu',     passwordHash: studHash, role: 'student', studentId: 'STU-2024-002', department: 'Mathematics' });
+  await User.create({ name: 'Carol Davis',    email: 'carol@student.edu',   passwordHash: studHash, role: 'student', studentId: 'STU-2024-003', department: 'Literature' });
+  await User.create({ name: 'David Martinez', email: 'david@student.edu',   passwordHash: studHash, role: 'student', studentId: 'STU-2024-004', department: 'Physics' });
+  await User.create({ name: 'Emma Thompson',  email: 'emma@student.edu',    passwordHash: studHash, role: 'student', studentId: 'STU-2024-005', department: 'Data Science' });
   console.log('✔  Users seeded (1 admin, 2 staff, 5 students)');
 
   // ─── Categories ───────────────────────────────────────────────────────────
@@ -81,9 +77,11 @@ async function seed() {
     { name: 'Literature',       color: '#ec4899', icon: 'BookOpen',   description: 'Fiction, poetry, classic novels' },
     { name: 'History & Society',color: '#f97316', icon: 'Globe',      description: 'History, sociology, cultural studies' },
   ];
-  const categories = await Category.insertMany(
-    categoryData.map(c => ({ ...c, createdBy: admin._id }))
-  );
+  const categories = [];
+  for (const c of categoryData) {
+    const cat = await Category.create({ ...c, createdBy: admin._id });
+    categories.push(cat);
+  }
   console.log(`✔  Categories seeded (${categories.length})`);
 
   // Build a simple name → ObjectId map
